@@ -112,6 +112,9 @@ CREATE TABLE cita (
     hora TIME NOT NULL,
     estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
     PRIMARY KEY (id),
+    -- agenda del día (Resumen del día) y horarios ocupados de cada especialista
+    KEY idx_cita_fecha_hora (fecha, hora),
+    KEY idx_cita_especialista_fecha (especialista_id, fecha),
     CONSTRAINT fk_cita_servicio FOREIGN KEY (servicio_id) REFERENCES servicio (id),
     CONSTRAINT fk_cita_especialista FOREIGN KEY (especialista_id) REFERENCES colaborador (id)
 ) ENGINE=InnoDB;
@@ -124,7 +127,9 @@ CREATE TABLE reserva_mesa (
     hora TIME NOT NULL,
     personas INT NOT NULL,
     estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    -- reservas del día (Resumen del día)
+    KEY idx_reserva_mesa_fecha_hora (fecha, hora)
 ) ENGINE=InnoDB;
 
 -- ---------- Datos de ejemplo ----------
