@@ -10,9 +10,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CitaRepository extends JpaRepository<Cita, Long> {
 
-    // citas de un especialista en una fecha, con su servicio cargado para conocer la duración
+    // citas de un especialista en una fecha que no tengan el estado dado (se usa para ignorar las CANCELADA)
     @EntityGraph(attributePaths = "servicio")
-    List<Cita> findByEspecialistaIdAndFecha(Long especialistaId, LocalDate fecha);
+    List<Cita> findByEspecialistaIdAndFechaAndEstadoNot(Long especialistaId, LocalDate fecha, String estado);
 
     // todas las citas de una fecha en orden de hora, con servicio y especialista cargados (Resumen del día)
     @EntityGraph(attributePaths = {"servicio", "especialista"})

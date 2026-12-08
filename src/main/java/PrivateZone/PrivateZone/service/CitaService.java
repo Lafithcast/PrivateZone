@@ -1,6 +1,7 @@
 package PrivateZone.PrivateZone.service;
 
 import PrivateZone.PrivateZone.domain.Cita;
+import PrivateZone.PrivateZone.domain.Colaborador;
 import PrivateZone.PrivateZone.domain.Servicio;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,8 +14,23 @@ public interface CitaService {
 
     Optional<Cita> buscarPorId(Long id);
 
-    // true si otra cita del especialista, de cualquier estado, se traslapa con [hora, hora + duración)
+    // true si otra cita del especialista, no cancelada, se traslapa con [hora, hora + duración)
     boolean especialistaOcupado(Long especialistaId, LocalDate fecha, LocalTime hora, int duracionMinutos);
+
+    // primera especialista ACTIVA del servicio (orden por id) libre en ese horario; vacío si todas están ocupadas o no hay
+    Optional<Colaborador> buscarEspecialistaLibre(Servicio servicio, LocalDate fecha, LocalTime hora);
+
+    // true si el servicio tiene al menos una especialista ACTIVA asociada
+    boolean tieneEspecialistasActivas(Servicio servicio);
+
+    // true si hay disponibilidad: la especialista elegida está libre o, sin preferencia, hay alguna libre (si el servicio no tiene especialistas, siempre true)
+    boolean hayDisponibilidad(Servicio servicio, Long especialistaId, LocalDate fecha, LocalTime hora);
+
+    // true si la fecha es hoy y la hora ya pasó
+    boolean esHoraPasada(LocalDate fecha, LocalTime hora);
+
+    // revisa hora pasada y disponibilidad, asigna especialista si no hay preferencia y guarda, todo en una transacción; lanza AgendaException si no se puede
+    Cita agendar(Cita cita);
 
     // horas de inicio válidas para el servicio: cada 30 minutos y terminando antes del cierre
     List<LocalTime> getHorasInicio(Servicio servicio);
