@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.salon})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/area-bar :: salon('galeria')}"></div>
+
+<main class="container-xxl px-4 py-5">
+    <div class="pz-card p-4 p-lg-5">
+        <p class="pz-eyebrow mb-2" th:text="#{galeria.eyebrow}">GALERÍA</p>
+        <h1 class="pz-h2 mb-3" th:text="#{galeria.titulo}">Galería del Salón</h1>
+        <p class="pz-text" th:text="#{galeria.desc}">Mirá algunos de nuestros trabajos.</p>
+
+        <!-- filtro por categoría del Salón -->
+        <nav class="d-flex flex-wrap gap-2 mb-4" th:aria-label="#{galeria.filtro}">
+            <a class="btn pz-pill" th:href="@{/salon/galeria}" th:classappend="${categoriaActiva == null} ? 'text-bg-dark'"
+               th:attr="aria-current=${categoriaActiva == null} ? 'page'" th:text="#{galeria.todas}">Todas</a>
+            <a class="btn pz-pill" th:each="c : ${categorias}" th:href="@{/salon/galeria(categoria=${c.id})}"
+               th:classappend="${categoriaActiva != null and categoriaActiva == c.id} ? 'text-bg-dark'"
+               th:attr="aria-current=${categoriaActiva != null and categoriaActiva == c.id} ? 'page'" th:text="${c.nombre}">Categoría</a>
+        </nav>
+
+        <p class="pz-text" th:if="${#lists.isEmpty(imagenes)}" th:text="#{galeria.vacia}">Todavía no hay imágenes.</p>
+
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-xl-3" th:each="g : ${imagenes}">
+                <!-- el texto de la imagen siempre se escapa; el modal lo lee de estos atributos -->
+                <button type="button" class="pz-galeria-item" data-bs-toggle="modal" data-bs-target="#modalImagen"
+                        th:attr="data-imagen=${g.imagenUrl},data-titulo=${g.titulo},data-descripcion=${g.descripcion}">
+                    <img class="pz-galeria-img" th:src="${g.imagenUrl}" th:alt="${g.titulo}" loading="lazy">
+                    <span class="pz-galeria-pie">
+                        <strong class="d-block small" th:text="${g.titulo}">Título</strong>
+                        <small class="text-muted" th:if="${g.categoria != null}" th:text="${g.categoria.nombre}">Categoría</small>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- imagen grande -->
+    <div class="modal fade" id="modalImagen" tabindex="-1" aria-labelledby="modalImagenTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="modalImagenTitulo"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{galeria.cerrar}"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImagenImg" class="pz-galeria-grande" src="" alt="">
+                    <p class="pz-text mt-3 mb-0" id="modalImagenDescripcion"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // llena el modal con la imagen elegida; se usa textContent para no interpretar HTML
+    document.getElementById('modalImagen').addEventListener('show.bs.modal', function (evento) {
+        var origen = evento.relatedTarget;
+        var titulo = origen.getAttribute('data-titulo') || '';
+        var img = document.getElementById('modalImagenImg');
+        img.src = origen.getAttribute('data-imagen');
+        img.alt = titulo;
+        document.getElementById('modalImagenTitulo').textContent = titulo;
+        document.getElementById('modalImagenDescripcion').textContent = origen.getAttribute('data-descripcion') || '';
+    });
+</script>
+</body>
+</html>

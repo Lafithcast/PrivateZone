@@ -42,22 +42,23 @@ public class SalonResenaController {
 
     @PostMapping
     public String enviar(@PathVariable Long id, @ModelAttribute("resenaForm") ResenaForm form,
-            BindingResult binding, Model model, RedirectAttributes redirect) {
+            BindingResult binding, RedirectAttributes redirect) {
         Optional<Servicio> servicio = servicioService.buscarPorId(id);
         if (servicio.isEmpty() || !servicio.get().isDisponible()) {
             return servicioNoExiste(redirect);
         }
+        String destino = "redirect:/salon/servicios/" + id + "/resenas#formulario-resena";
         try {
             // con el campo señuelo lleno el service no guarda nada y aquí se responde igual que si hubiera salido bien
             resenaService.crear(id, form);
         } catch (ResenaException e) {
-            // se vuelve al formulario con lo que la persona escribió
-            model.addAttribute("errores", e.getClaves());
-            prepararVista(model, servicio.get());
-            return "salon/resenas";
+            // se vuelve al formulario con lo que la persona escribió y los errores
+            redirect.addFlashAttribute("errores", e.getClaves());
+            redirect.addFlashAttribute("resenaForm", form);
+            return destino;
         }
         redirect.addFlashAttribute("resenaOk", true);
-        return "redirect:/salon/servicios/" + id + "/resenas";
+        return destino;
     }
 
     private String servicioNoExiste(RedirectAttributes redirect) {

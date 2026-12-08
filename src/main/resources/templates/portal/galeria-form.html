@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{galeriaPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('galeria')}"></div>
+    <main class="pz-portal-content">
+        <h1 class="pz-h2 mb-4" th:text="${edicion} ? #{galeriaPortal.form.editar} : #{galeriaPortal.form.nueva}">Nueva imagen</h1>
+
+        <div class="pz-card p-4 p-lg-5">
+            <div class="alert alert-warning" th:unless="${almacenamientoConfigurado}" th:text="#{imagen.aviso.noConfigurado}">El almacenamiento de imágenes no está configurado.</div>
+            <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+            </div>
+
+            <form th:action="${edicion} ? @{/portal/galeria/{id}(id=${id})} : @{/portal/galeria}" th:object="${form}"
+                  method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="titulo" th:text="#{galeriaPortal.form.titulo}">Título</label>
+                    <input class="form-control" type="text" th:field="*{titulo}" maxlength="80" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="categoriaId" th:text="#{galeriaPortal.form.categoria}">Categoría</label>
+                    <select class="form-select" th:field="*{categoriaId}">
+                        <option value="" th:text="#{galeriaPortal.sinCategoria}">Sin categoría</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion" th:text="#{galeriaPortal.form.descripcion}">Descripción</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="2" maxlength="200"></textarea>
+                    <div class="form-text" th:text="#{galeriaPortal.form.descripcionAyuda}">Opcional. Máximo 200 caracteres.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="orden" th:text="#{galeriaPortal.form.orden}">Orden</label>
+                    <input class="form-control" type="number" th:field="*{orden}" min="0">
+                    <div class="form-text" th:text="#{galeriaPortal.form.ordenAyuda}">Las de número menor salen primero.</div>
+                </div>
+                <div class="col-md-9 d-flex align-items-center">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{activa}">
+                        <label class="form-check-label" for="activa1" th:text="#{galeriaPortal.form.activa}">Visible en la galería pública</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="imagen" th:text="#{galeriaPortal.form.imagen}">Imagen</label>
+                    <div class="mb-2" th:if="${form.imagenUrl != null}">
+                        <img class="pz-miniatura-grande" th:src="${form.imagenUrl}" th:alt="#{galeriaPortal.form.imagenActual}">
+                        <div class="form-text" th:text="#{galeriaPortal.form.imagenActual}">Imagen actual</div>
+                    </div>
+                    <input class="form-control pz-input-imagen" type="file" name="imagen" id="imagen" accept="image/jpeg,image/png,image/webp"
+                           th:required="${!edicion}" th:attr="data-mensaje-tamano=#{imagen.error.tamano}">
+                    <div class="form-text" th:text="${edicion} ? #{imagen.ayuda.reemplazar} : #{imagen.ayuda.obligatoria}">JPG, PNG o WEBP de hasta 5 MB.</div>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <a class="btn pz-pill" th:href="@{/portal/galeria}" th:text="#{galeriaPortal.form.cancelar}">Cancelar</a>
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{galeriaPortal.form.guardar}">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // avisa si el archivo pesa más de 5 MB y bloquea el envío; el servidor lo valida de todos modos
+    document.querySelectorAll('.pz-input-imagen').forEach(function (campo) {
+        campo.addEventListener('change', function () {
+            var muyGrande = campo.files.length && campo.files[0].size > 5 * 1024 * 1024;
+            campo.setCustomValidity(muyGrande ? campo.getAttribute('data-mensaje-tamano') : '');
+            if (muyGrande) { campo.reportValidity(); }
+        });
+    });
+</script>
+</body>
+</html>

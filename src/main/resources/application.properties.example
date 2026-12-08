@@ -27,3 +27,10 @@
 # URL publica de la aplicacion (para los enlaces de los correos) y clave de "Recordarme"
 #app.base-url=http://localhost:8086
 #app.remember-me.key=una-clave-larga-y-secreta
+
+# ---- Imagenes (Supabase Storage) ----
+# Sin estas propiedades la aplicacion arranca igual, pero no se pueden subir imagenes de promociones ni de la galeria.
+# supabase.url es la URL del proyecto, el bucket tiene que existir y ser publico, y la llave secreta nunca se sube al repositorio.
+#supabase.url=https://tu-proyecto.supabase.co
+#supabase.bucket=privatezone
+#supabase.secret-key=sb_secret_ejemplo_no_real

@@ -76,7 +76,12 @@ CREATE TABLE promocion (
     orden INT DEFAULT 0,
     fecha_inicio DATE,
     fecha_fin DATE,
-    PRIMARY KEY (id)
+    -- ===== PARTE 2 · GALERÍA Y PROMOCIONES ===== (imagen opcional en Supabase y quién editó por última vez)
+    imagen_url VARCHAR(300) NULL,
+    actualizado_por BIGINT NULL,
+    actualizado_en DATETIME NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_promocion_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE producto (
@@ -118,6 +123,27 @@ CREATE TABLE servicio_especialista (
     PRIMARY KEY (servicio_id, colaborador_id),
     CONSTRAINT fk_servesp_servicio FOREIGN KEY (servicio_id) REFERENCES servicio (id),
     CONSTRAINT fk_servesp_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id)
+) ENGINE=InnoDB;
+
+-- ===== PARTE 2 · GALERÍA Y PROMOCIONES =====
+-- galería de imágenes del Salón (imagen_url apunta al bucket público de Supabase); categoria_id solo para categorías del área SALON
+CREATE TABLE galeria_imagen (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    titulo VARCHAR(80) NOT NULL,
+    descripcion VARCHAR(200) NULL,
+    imagen_url VARCHAR(300) NOT NULL,
+    categoria_id BIGINT NULL,
+    activa TINYINT(1) NOT NULL DEFAULT 1,
+    orden INT NOT NULL DEFAULT 0,
+    creada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_por BIGINT NULL,
+    actualizado_en DATETIME NULL,
+    PRIMARY KEY (id),
+    -- galería pública: imágenes activas por categoría y orden
+    KEY idx_galeria_activa_orden (activa, orden),
+    KEY idx_galeria_categoria (categoria_id),
+    CONSTRAINT fk_galeria_categoria FOREIGN KEY (categoria_id) REFERENCES categoria (id),
+    CONSTRAINT fk_galeria_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id)
 ) ENGINE=InnoDB;
 
 -- ===== PARTE 2 · RESEÑAS =====
