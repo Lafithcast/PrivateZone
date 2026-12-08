@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{agendaPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('agenda')}"></div>
+    <main class="pz-portal-content">
+        <p class="pz-eyebrow text-uppercase mb-1" th:text="${agenda.fechaTexto}">Sábado 3 de octubre, 2026</p>
+        <h1 class="pz-h2 mb-3" th:text="#{agendaPortal.titulo}">Agenda de citas</h1>
+
+        <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>
+        <div class="alert alert-danger" th:if="${mensajeError != null}" th:text="#{${mensajeError}}">Error</div>
+
+        <!-- ========== NAVEGACIÓN POR DÍA Y FILTROS ========== -->
+        <div class="pz-card pz-res-tabla-card mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a class="btn pz-pill" th:href="@{/portal/agenda(fecha=${agenda.fechaAnterior}, estado=${agenda.estadoFiltro ?: ''}, especialistaId=${agenda.especialistaFiltro})}">
+                    <i class="bi bi-chevron-left me-1"></i><span th:text="#{agendaPortal.anterior}">Día anterior</span>
+                </a>
+                <a class="btn pz-pill" th:href="@{/portal/agenda(estado=${agenda.estadoFiltro ?: ''}, especialistaId=${agenda.especialistaFiltro})}"
+                   th:text="#{agendaPortal.hoy}">Hoy</a>
+                <a class="btn pz-pill" th:href="@{/portal/agenda(fecha=${agenda.fechaSiguiente}, estado=${agenda.estadoFiltro ?: ''}, especialistaId=${agenda.especialistaFiltro})}">
+                    <span th:text="#{agendaPortal.siguiente}">Día siguiente</span><i class="bi bi-chevron-right ms-1"></i>
+                </a>
+            </div>
+            <form th:action="@{/portal/agenda}" method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="fecha" th:text="#{agendaPortal.filtro.fecha}">Fecha</label>
+                    <input type="date" class="form-control" name="fecha" id="fecha" th:value="${agenda.fecha}" required>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="estado" th:text="#{agendaPortal.filtro.estado}">Estado</label>
+                    <select class="form-select" name="estado" id="estado">
+                        <option value="" th:selected="${agenda.estadoFiltro == null}" th:text="#{agendaPortal.filtro.todos}">Todos</option>
+                        <option th:each="e : ${T(java.util.List).of('PENDIENTE', 'CONFIRMADA', 'EN_CURSO', 'COMPLETADA', 'CANCELADA')}"
+                                th:value="${e}" th:selected="${e == agenda.estadoFiltro}"
+                                th:text="#{'agendaPortal.estado.' + ${e}}">Estado</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3" th:unless="${agenda.soloPropias}">
+                    <label class="form-label" for="especialistaId" th:text="#{agendaPortal.filtro.especialista}">Especialista</label>
+                    <select class="form-select" name="especialistaId" id="especialistaId">
+                        <option value="" th:selected="${agenda.especialistaFiltro == null}" th:text="#{agendaPortal.filtro.todas}">Todas</option>
+                        <option th:each="e : ${agenda.especialistas}" th:value="${e.id}"
+                                th:selected="${e.id == agenda.especialistaFiltro}" th:text="${e.nombre}">Especialista</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{agendaPortal.filtro.aplicar}">Filtrar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ========== CONTEO POR ESTADO ========== -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-label" th:text="#{agendaPortal.conteo.total}">Total</span>
+                    <div class="pz-res-valor" th:text="${agenda.total}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-pendiente" th:text="#{agendaPortal.estado.PENDIENTE}">Pendiente</span>
+                    <div class="pz-res-valor" th:text="${agenda.pendientes}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-confirmada" th:text="#{agendaPortal.estado.CONFIRMADA}">Confirmada</span>
+                    <div class="pz-res-valor" th:text="${agenda.confirmadas}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-curso" th:text="#{agendaPortal.estado.EN_CURSO}">En curso</span>
+                    <div class="pz-res-valor" th:text="${agenda.enCurso}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-completada" th:text="#{agendaPortal.estado.COMPLETADA}">Completada</span>
+                    <div class="pz-res-valor" th:text="${agenda.completadas}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-cancelada" th:text="#{agendaPortal.estado.CANCELADA}">Cancelada</span>
+                    <div class="pz-res-valor" th:text="${agenda.canceladas}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== TABLA DE CITAS ========== -->
+        <div class="pz-card pz-res-tabla-card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 pz-res-tabla">
+                    <thead>
+                        <tr>
+                            <th th:text="#{agendaPortal.col.hora}">Hora</th>
+                            <th th:text="#{agendaPortal.col.cliente}">Cliente</th>
+                            <th th:text="#{agendaPortal.col.telefono}">Teléfono</th>
+                            <th th:text="#{agendaPortal.col.servicio}">Servicio</th>
+                            <th th:text="#{agendaPortal.col.especialista}">Especialista</th>
+                            <th th:text="#{agendaPortal.col.estado}">Estado</th>
+                            <th th:text="#{agendaPortal.col.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${agenda.citas}">
+                            <td class="fw-semibold" th:text="${c.horaTexto}">09:00</td>
+                            <td th:text="${c.cliente}">Cliente</td>
+                            <td th:text="${c.telefono}">8888-8888</td>
+                            <td>
+                                <span th:text="${c.servicio}">Servicio</span>
+                                <span class="pz-res-detalle d-block" th:text="#{agendaPortal.minutos(${c.duracionMinutos})}">45 min</span>
+                            </td>
+                            <td th:text="${c.especialista != null} ? ${c.especialista} : #{agendaPortal.sinAsignar}">Especialista</td>
+                            <td><span class="pz-res-estado" th:classappend="${c.estadoClase}" th:text="#{'agendaPortal.estado.' + ${c.estado}}">Pendiente</span></td>
+                            <td>
+                                <div class="pz-agenda-acciones">
+                                    <th:block th:each="a : ${c.acciones}">
+                                        <!-- cancelar pide confirmación en un modal -->
+                                        <button th:if="${a == 'CANCELADA'}" type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal" th:attr="data-bs-target='#modalCancelar' + ${c.id}"
+                                                th:text="#{agendaPortal.accion.CANCELADA}">Cancelar</button>
+                                        <form th:unless="${a == 'CANCELADA'}" th:action="@{/portal/agenda/{id}/estado(id=${c.id})}" method="post">
+                                            <input type="hidden" name="estado" th:value="${a}">
+                                            <input type="hidden" name="fecha" th:value="${agenda.fecha}">
+                                            <button type="submit" class="btn btn-sm pz-btn-dark" th:text="#{'agendaPortal.accion.' + ${a}}">Acción</button>
+                                        </form>
+                                    </th:block>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(agenda.citas)}">
+                            <td colspan="7" class="text-center pz-text" th:text="#{agendaPortal.vacio}">No hay citas para este día.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- un modal de confirmación por cada cita que se puede cancelar -->
+        <th:block th:each="c : ${agenda.citas}">
+            <div class="modal fade" th:if="${#lists.contains(c.acciones, 'CANCELADA')}"
+                 th:id="'modalCancelar' + ${c.id}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" th:text="#{agendaPortal.cancelar.titulo}">Cancelar cita</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{agendaPortal.cancelar.no}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-1" th:text="#{agendaPortal.cancelar.pregunta}">¿Seguro que quieres cancelar esta cita?</p>
+                            <p class="pz-res-detalle mb-0" th:text="|${c.horaTexto} · ${c.cliente} · ${c.servicio}|">09:00 · Cliente · Servicio</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn pz-pill" data-bs-dismiss="modal" th:text="#{agendaPortal.cancelar.no}">No, volver</button>
+                            <form th:action="@{/portal/agenda/{id}/estado(id=${c.id})}" method="post">
+                                <input type="hidden" name="estado" value="CANCELADA">
+                                <input type="hidden" name="fecha" th:value="${agenda.fecha}">
+                                <button type="submit" class="btn btn-danger" th:text="#{agendaPortal.cancelar.si}">Sí, cancelar cita</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
