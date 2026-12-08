@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Private Zone · Salón')}"></head>
+<head th:replace="~{fragments/layout :: head(#{title.salon})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <div th:replace="~{fragments/area-bar :: salon('agendar')}"></div>

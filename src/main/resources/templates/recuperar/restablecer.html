@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.restablecer})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container-xxl px-4 py-5">
+    <div class="pz-card p-4 p-lg-5 mx-auto" style="max-width: 36rem;">
+        <p class="pz-eyebrow mb-2" th:text="#{recuperar.eyebrow}">PORTAL DE COLABORADORES</p>
+        <h1 class="pz-h2" th:text="#{restablecer.titulo}">Elegí tu contraseña</h1>
+
+        <!-- enlace vencido, ya usado o inventado -->
+        <div th:if="${tokenInvalido}">
+            <div class="alert alert-danger" role="alert" th:text="#{restablecer.tokenInvalido}">El enlace no sirve o ya venció.</div>
+            <a class="btn pz-btn-dark" th:href="@{/recuperar}" th:text="#{restablecer.pedirOtro}">Pedir un enlace nuevo</a>
+        </div>
+
+        <form th:unless="${tokenInvalido}" th:action="@{/recuperar/restablecer}" method="post" class="d-flex flex-column gap-3">
+            <p class="pz-text mb-0" th:text="#{restablecer.reglas}">Mínimo 8 caracteres, con letras y números.</p>
+            <div class="alert alert-danger py-2 small" role="alert" th:if="${error != null}" th:text="#{${error}}">Error</div>
+            <input type="hidden" name="token" th:value="${token}">
+            <div>
+                <label class="form-label" for="password" th:text="#{restablecer.nueva}">Contraseña nueva</label>
+                <input class="form-control" type="password" id="password" name="password" maxlength="72"
+                       autocomplete="new-password" required>
+            </div>
+            <div>
+                <label class="form-label" for="confirmacion" th:text="#{restablecer.confirmar}">Repetí la contraseña</label>
+                <input class="form-control" type="password" id="confirmacion" name="confirmacion" maxlength="72"
+                       autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn pz-btn-dark" th:text="#{restablecer.guardar}">Guardar contraseña</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

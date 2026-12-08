@@ -1,37 +1,54 @@
 # Private Zone Wellness
 
-Aplicación web de una cafetería y un salón de belleza, hecha con Spring Boot y Thymeleaf (proyecto SC-403).
+Sitio web de Private Zone (café + salón de belleza) con portal para colaboradores.
+Spring Boot 4.1.2 · Java 17 · Thymeleaf · Bootstrap · Spring Security · MySQL.
 
-## Requisitos
+## Instalación
 
-- Java 17
-- Maven instalado en el sistema (`mvn`); el proyecto no incluye Maven wrapper
-- MySQL 8
-- MySQL Workbench
+1. Instalar JDK 17, Maven y MySQL 8.
+2. En MySQL Workbench (como `root`) ejecutar `database/private_zone.sql`. Crea la base `private_zone`, el usuario de la aplicación, las tablas y los datos de prueba. Si ya la tenías, volvé a ejecutarlo: el esquema cambió (roles, puesto, token_recuperacion).
+3. Copiar `src/main/resources/application.properties.example` a `application.properties` (o usar el existente) y revisar usuario y clave de MySQL.
+4. Abrir en NetBeans, **Reload POM** y ejecutar. Sitio en <http://localhost:8086>.
 
-## Cómo ejecutar
+### Correo (opcional)
 
-1. Abre `database/private_zone.sql` en MySQL Workbench y ejecútalo completo. El script recrea la base de datos `private_zone`, el usuario y las tablas, y carga los datos de ejemplo; si lo vuelves a ejecutar, también reinicia los datos.
-2. Inicia la aplicación:
+Para recuperar contraseña e invitar colaboradores se usa Spring Mail. Configurá `spring.mail.host`, `spring.mail.port`, `spring.mail.username` y `spring.mail.password` (ver el `.example`) y `app.base-url`.
+Si no hay SMTP configurado, **el enlace se imprime en la consola** de NetBeans y se puede copiar a mano.
 
-```
-mvn spring-boot:run
-```
+## Usuarios de prueba
 
-La aplicación queda disponible en http://localhost:8086.
+Contraseña de todos: `PrivateZone#2026`
 
-## Configuración
+| Rol | Correo | Pantalla de inicio |
+|---|---|---|
+| Administrador | admin@privatezone.cr | Resumen del día |
+| Supervisor | sendry.hernandez@privatezone.cr | Resumen del día |
+| Barista | hellen.mora@privatezone.cr | Pedidos y reservas |
+| Estilista | daysi.araya@privatezone.cr | Agenda de citas |
+| Recepcionista | recepcion@privatezone.cr | Resumen del día |
 
-La aplicación se conecta por defecto a MySQL en `localhost:3306`, base `private_zone`, con el usuario que crea el script (ver `application.properties`). Ya no se usa H2, y Hibernate no crea ni modifica tablas: el esquema vive en `database/private_zone.sql`.
+En el login hay que elegir el rol que corresponde al usuario.
 
-Si usas otras credenciales u otro puerto, el archivo `src/main/resources/application-local.properties` es opcional:
+## Permisos por rol
 
-1. Copia `src/main/resources/application.properties.example` como `src/main/resources/application-local.properties`.
-2. Descomenta las líneas del datasource y reemplaza `tu_usuario` y `tu_password` por tus credenciales.
+| Rol | Agenda | Menú | Promos | Personal | Reportes |
+|---|---|---|---|---|---|
+| Administrador | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Supervisor | ✔ | ✔ | ✔ | | ✔ |
+| Barista | ✔ | ✔ | | | |
+| Estilista | ✔ | | | | |
+| Recepcionista | ✔ | | | | ✔ |
 
-`application-local.properties` está en `.gitignore`: no se sube al repositorio.
+La tabla vive en `security/Permisos.java`. El menú lateral solo muestra lo permitido y `SecurityConfig` bloquea el resto (acceso denegado).
 
-## Flujo de trabajo del equipo
+## Módulos del portal
 
-- Cada tarea se desarrolla en una rama `feature/<area>-<tema>` creada desde `main`.
-- Los cambios se integran a `main` mediante pull requests.
+- **Resumen del día**, **Productos**, **Servicios**: administración del menú y los servicios.
+- **Colaboradores y roles**: tarjetas por rol, tabla de personal con permisos, crear/editar/activar/desactivar e invitar por correo.
+- **Agenda de citas, Pedidos y reservas, Promociones**: pantallas de otras partes; mientras no existan muestran "Próximamente".
+- **Recuperar contraseña**: `/recuperar` envía un enlace de un solo uso (vence en 60 min; invitaciones 72 h).
+- **Recordarme**: mantiene la sesión 14 días. **Cerrar sesión** está en el menú lateral.
+
+## Idiomas
+
+Selector ES / EN en el encabezado (`?lang=es` o `?lang=en`). Textos en `messages.properties` y `messages_en.properties` (archivos ASCII con escapes `\uXXXX`; no guardarlos con otra codificación).

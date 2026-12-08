@@ -25,10 +25,13 @@ CREATE TABLE categoria (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
+-- codigo: identificador estable que usa Spring Security (ROLE_<codigo>); nombre: texto visible
 CREATE TABLE rol (
     id BIGINT NOT NULL AUTO_INCREMENT,
+    codigo VARCHAR(20) NOT NULL,
     nombre VARCHAR(80) NOT NULL,
     PRIMARY KEY (id),
+    UNIQUE KEY uk_rol_codigo (codigo),
     UNIQUE KEY uk_rol_nombre (nombre)
 ) ENGINE=InnoDB;
 
@@ -39,11 +42,26 @@ CREATE TABLE colaborador (
     rol_id BIGINT,
     estado VARCHAR(10) NOT NULL DEFAULT 'ACTIVO',
     iniciales VARCHAR(4) NOT NULL,
+    puesto VARCHAR(60),
     correo VARCHAR(100),
     password VARCHAR(100),
     PRIMARY KEY (id),
     UNIQUE KEY uk_colaborador_correo (correo),
     CONSTRAINT fk_colaborador_rol FOREIGN KEY (rol_id) REFERENCES rol (id)
+) ENGINE=InnoDB;
+
+-- enlaces de un solo uso para recuperar la contrasena o aceptar una invitacion; se guarda solo el hash SHA-256 del token
+CREATE TABLE token_recuperacion (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    colaborador_id BIGINT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    tipo VARCHAR(15) NOT NULL DEFAULT 'RECUPERACION',
+    creado_en DATETIME NOT NULL,
+    expira_en DATETIME NOT NULL,
+    usado TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_token_hash (token_hash),
+    CONSTRAINT fk_token_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE promocion (
@@ -138,26 +156,30 @@ INSERT INTO categoria (area, nombre, descripcion, precio_desde, icono) VALUES
 ('SALON', 'Uñas', 'Manicura, pedicura, gel y diseños personalizados.', 7000, 'bi-stars'),
 ('SALON', 'Tratamientos Faciales', 'Limpieza profunda, hidratación y cuidado de la piel.', 18000, 'bi-flower2');
 
-INSERT INTO rol (nombre) VALUES
-('Administrador'),
-('Barista principal'),
-('Barista'),
-('Estilista'),
-('Especialista en uñas');
+INSERT INTO rol (codigo, nombre) VALUES
+('ADMIN', 'Administrador'),
+('SUPERVISOR', 'Supervisor'),
+('BARISTA', 'Barista'),
+('ESTILISTA', 'Estilista'),
+('RECEPCIONISTA', 'Recepcionista');
 
-INSERT INTO colaborador (area, nombre, rol_id, estado, iniciales) VALUES
-('CAFE', 'Sendry Hernandez', (SELECT id FROM rol WHERE nombre = 'Barista principal'), 'ACTIVO', 'SH'),
-('CAFE', 'Hellen Mora', (SELECT id FROM rol WHERE nombre = 'Barista'), 'ACTIVO', 'HM'),
-('SALON', 'Daysi Araya', (SELECT id FROM rol WHERE nombre = 'Estilista'), 'ACTIVO', 'DA'),
-('SALON', 'Beverly Chavarria', (SELECT id FROM rol WHERE nombre = 'Especialista en uñas'), 'ACTIVO', 'BC'),
-('SALON', 'Roxana Alfaro', (SELECT id FROM rol WHERE nombre = 'Estilista'), 'ACTIVO', 'RA');
-
--- Usuario administrador de prueba para el Portal de colaboradores (solo desarrollo local).
---   Correo:     admin@privatezone.cr
---   Contraseña: PrivateZone#2026
--- La contraseña se guarda como hash BCrypt. El área ADMIN lo deja fuera de las listas públicas de baristas y especialistas.
-INSERT INTO colaborador (area, nombre, rol_id, estado, iniciales, correo, password) VALUES
-('ADMIN', 'Administrador', (SELECT id FROM rol WHERE nombre = 'Administrador'), 'ACTIVO', 'AD', 'admin@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW');
+-- Colaboradores. rol = permisos en el portal; puesto = texto que ve el publico (baristas y especialistas).
+-- Los que tienen correo y contrasena pueden entrar al portal (un usuario de prueba por rol).
+-- Usuarios de prueba (solo desarrollo local). Todos usan la contrasena: PrivateZone#2026
+--   admin@privatezone.cr          Administrador
+--   sendry.hernandez@privatezone.cr  Supervisor
+--   hellen.mora@privatezone.cr    Barista
+--   daysi.araya@privatezone.cr    Estilista
+--   recepcion@privatezone.cr      Recepcionista
+-- La contrasena se guarda como hash BCrypt. El area ADMIN deja a esos usuarios fuera de las listas publicas.
+INSERT INTO colaborador (area, nombre, rol_id, estado, iniciales, puesto, correo, password) VALUES
+('CAFE', 'Sendry Hernandez', (SELECT id FROM rol WHERE codigo = 'SUPERVISOR'), 'ACTIVO', 'SH', 'Barista principal', 'sendry.hernandez@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW'),
+('CAFE', 'Hellen Mora', (SELECT id FROM rol WHERE codigo = 'BARISTA'), 'ACTIVO', 'HM', 'Barista', 'hellen.mora@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW'),
+('SALON', 'Daysi Araya', (SELECT id FROM rol WHERE codigo = 'ESTILISTA'), 'ACTIVO', 'DA', 'Estilista', 'daysi.araya@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW'),
+('SALON', 'Beverly Chavarria', (SELECT id FROM rol WHERE codigo = 'ESTILISTA'), 'ACTIVO', 'BC', 'Especialista en uñas', NULL, NULL),
+('SALON', 'Roxana Alfaro', (SELECT id FROM rol WHERE codigo = 'ESTILISTA'), 'ACTIVO', 'RA', 'Estilista', NULL, NULL),
+('ADMIN', 'Administrador', (SELECT id FROM rol WHERE codigo = 'ADMIN'), 'ACTIVO', 'AD', 'Administrador', 'admin@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW'),
+('ADMIN', 'Recepcion', (SELECT id FROM rol WHERE codigo = 'RECEPCIONISTA'), 'ACTIVO', 'RE', 'Recepcionista', 'recepcion@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW');
 
 INSERT INTO promocion (etiqueta, titulo, descripcion, precio, precio_anterior, icono, activa, orden, fecha_inicio, fecha_fin) VALUES
 ('Café + Salón · Combo', 'Desayuno + Manicura Express',
@@ -217,12 +239,11 @@ INSERT INTO servicio (nombre, descripcion, duracion_minutos, precio, disponible,
 ('Tratamiento hidratante', 'Hidratación y cuidado de la piel.', 60, 22000, 1,
  (SELECT id FROM categoria WHERE nombre = 'Tratamientos Faciales'));
 
--- Especialistas: estilistas en corte y barbería, especialista en uñas en uñas; los faciales quedan sin especialistas
+-- Especialistas segun el puesto: estilistas en corte y barberia, especialista en uñas en uñas; los faciales quedan sin especialistas
 INSERT INTO servicio_especialista (servicio_id, colaborador_id)
 SELECT s.id, c.id
 FROM servicio s
 JOIN categoria cat ON cat.id = s.categoria_id
 JOIN colaborador c ON c.area = 'SALON'
-JOIN rol r ON r.id = c.rol_id
-WHERE (cat.nombre IN ('Corte y Estilismo', 'Barbería y Peluquería') AND r.nombre = 'Estilista')
-   OR (cat.nombre = 'Uñas' AND r.nombre = 'Especialista en uñas');
+WHERE (cat.nombre IN ('Corte y Estilismo', 'Barbería y Peluquería') AND c.puesto = 'Estilista')
+   OR (cat.nombre = 'Uñas' AND c.puesto = 'Especialista en uñas');

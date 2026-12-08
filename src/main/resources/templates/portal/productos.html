@@ -4,7 +4,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Private Zone Productos')}"></head>
+<head th:replace="~{fragments/layout :: head(#{title.portal.productos})}"></head>
 <body>
 <header th:replace="~{fragments/portal :: topbar}"></header>
 <div class="pz-portal-layout">

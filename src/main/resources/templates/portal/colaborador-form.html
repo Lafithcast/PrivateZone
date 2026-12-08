@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.portal.colaboradorForm})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('colaboradores')}"></div>
+    <main class="pz-portal-content">
+        <h1 class="pz-h2 mb-4" th:text="${edicion} ? #{portal.colaborador.form.editar} : #{portal.colaborador.form.nuevo}">Nuevo colaborador</h1>
+
+        <div class="pz-card p-4 p-lg-5">
+            <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+            </div>
+
+            <form th:action="@{/portal/colaboradores/guardar}" th:object="${form}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre" th:text="#{portal.colaborador.form.nombre}">Nombre completo</label>
+                    <input class="form-control" type="text" th:field="*{nombre}" maxlength="80" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="correo" th:text="#{portal.colaborador.form.correo}">Correo corporativo</label>
+                    <input class="form-control" type="email" th:field="*{correo}" maxlength="100" placeholder="nombre.apellido@privatezone.cr">
+                    <div class="form-text" th:text="#{portal.colaborador.form.correoAyuda}">Sin correo la persona aparece en el sitio pero no puede entrar al portal.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="rolId" th:text="#{portal.colaborador.form.rol}">Rol (permisos)</label>
+                    <select class="form-select" th:field="*{rolId}" required>
+                        <option value="" th:text="#{portal.colaborador.form.elegir}">Selecciona…</option>
+                        <option th:each="r : ${roles}" th:value="${r.id}" th:text="#{|rol.${r.codigo}|}">Administrador</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="area" th:text="#{portal.colaborador.form.area}">Área</label>
+                    <select class="form-select" th:field="*{area}" required>
+                        <option value="" th:text="#{portal.colaborador.form.elegir}">Selecciona…</option>
+                        <option th:each="a : ${areas}" th:value="${a}"
+                                th:text="#{|portal.colaboradores.area.${#strings.toLowerCase(a)}|}">Café</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="puesto" th:text="#{portal.colaborador.form.puesto}">Puesto</label>
+                    <input class="form-control" type="text" th:field="*{puesto}" maxlength="60" required>
+                    <div class="form-text" th:text="#{portal.colaborador.form.puestoAyuda}">Es el texto que ve el público (ej. Barista principal).</div>
+                </div>
+
+                <div class="col-12" th:unless="${edicion}">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{invitar}">
+                        <label class="form-check-label" for="invitar1" th:text="#{portal.colaborador.form.invitar}">Enviar invitación por correo</label>
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <a class="btn pz-pill" th:href="@{/portal/colaboradores}" th:text="#{portal.colaborador.form.cancelar}">Cancelar</a>
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{portal.colaborador.form.guardar}">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

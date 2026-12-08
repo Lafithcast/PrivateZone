@@ -25,7 +25,7 @@ public class LoginController {
 
     @GetMapping("/login")
     public String login(Model model) {
-        // los roles del selector salen de la tabla rol
+        // los roles del selector salen de la tabla rol (el valor enviado es el código)
         model.addAttribute("roles", rolService.getRoles());
         return "login";
     }
