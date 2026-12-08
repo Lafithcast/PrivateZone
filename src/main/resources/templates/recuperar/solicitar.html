@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.recuperar})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container-xxl px-4 py-5">
+    <div class="pz-card p-4 p-lg-5 mx-auto" style="max-width: 36rem;">
+        <p class="pz-eyebrow mb-2" th:text="#{recuperar.eyebrow}">PORTAL DE COLABORADORES</p>
+        <h1 class="pz-h2" th:text="#{recuperar.titulo}">Recuperar contraseña</h1>
+        <p class="pz-text" th:text="#{recuperar.desc}">Escribí tu correo corporativo y te enviamos un enlace para elegir una contraseña nueva.</p>
+
+        <div class="alert alert-success" role="alert" th:if="${enviado}" th:text="#{recuperar.enviado}">Si el correo corresponde a un colaborador, te enviamos el enlace.</div>
+
+        <form th:action="@{/recuperar}" method="post" class="d-flex flex-column gap-3">
+            <div>
+                <label class="form-label" for="correo" th:text="#{login.correo}">Correo corporativo</label>
+                <input class="form-control" type="email" id="correo" name="correo" maxlength="100"
+                       placeholder="laura.perez@privatezone.cr" autocomplete="username" required>
+            </div>
+            <button type="submit" class="btn pz-btn-dark" th:text="#{recuperar.enviar}">Enviar enlace</button>
+            <a class="pz-login-back" th:href="@{/login}"><i class="bi bi-arrow-left me-2"></i><span th:text="#{recuperar.volver}">Volver a iniciar sesión</span></a>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

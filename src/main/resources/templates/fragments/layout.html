@@ -34,6 +34,11 @@
                     <a class="btn pz-pill" th:href="@{/}" th:text="#{nav.inicio}">Inicio</a>
                     <a class="btn pz-pill" th:href="@{/cafe}" th:text="#{nav.cafe}">Café</a>
                     <a class="btn pz-pill" th:href="@{/salon}" th:text="#{nav.salon}">Salón</a>
+                    <!-- selector de idioma: cambia con ?lang=es / ?lang=en y se recuerda en la sesión -->
+                    <div class="pz-lang d-flex align-items-center gap-1 ms-md-2" role="group" th:aria-label="#{lang.cambiar}">
+                        <a class="pz-lang-link" th:classappend="${#locale.language == 'es'} ? 'pz-lang-active'" th:href="@{''(lang='es')}" hreflang="es" lang="es">ES</a>
+                        <a class="pz-lang-link" th:classappend="${#locale.language == 'en'} ? 'pz-lang-active'" th:href="@{''(lang='en')}" hreflang="en" lang="en">EN</a>
+                    </div>
                 </div>
             </div>
         </div>
