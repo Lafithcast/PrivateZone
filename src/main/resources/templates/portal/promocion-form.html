@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{promoPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('promociones')}"></div>
+    <main class="pz-portal-content">
+        <h1 class="pz-h2 mb-4" th:text="${edicion} ? #{promoPortal.form.editar} : #{promoPortal.form.nueva}">Nueva promoción</h1>
+
+        <div class="pz-card p-4 p-lg-5">
+            <div class="alert alert-warning" th:unless="${almacenamientoConfigurado}" th:text="#{imagen.aviso.noConfigurado}">El almacenamiento de imágenes no está configurado.</div>
+            <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+            </div>
+
+            <form th:action="${edicion} ? @{/portal/promociones/{id}(id=${id})} : @{/portal/promociones}" th:object="${form}"
+                  method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="etiqueta" th:text="#{promoPortal.form.etiqueta}">Etiqueta</label>
+                    <input class="form-control" type="text" th:field="*{etiqueta}" maxlength="60" required>
+                    <div class="form-text" th:text="#{promoPortal.form.etiquetaAyuda}">Ej.: Café + Salón · Combo</div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="titulo" th:text="#{promoPortal.form.titulo}">Título</label>
+                    <input class="form-control" type="text" th:field="*{titulo}" maxlength="100" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion" th:text="#{promoPortal.form.descripcion}">Descripción</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="300"></textarea>
+                    <div class="form-text" th:text="#{promoPortal.form.descripcionAyuda}">Máximo 300 caracteres.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="precio" th:text="#{promoPortal.form.precio}">Precio (₡)</label>
+                    <input class="form-control" type="number" th:field="*{precio}" min="1" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="precioAnterior" th:text="#{promoPortal.form.precioAnterior}">Precio anterior (₡)</label>
+                    <input class="form-control" type="number" th:field="*{precioAnterior}" min="1">
+                    <div class="form-text" th:text="#{promoPortal.form.precioAnteriorAyuda}">Opcional. Tiene que ser mayor que el precio.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="icono" th:text="#{promoPortal.form.icono}">Ícono</label>
+                    <select class="form-select" th:field="*{icono}" required>
+                        <option th:each="i : ${iconos}" th:value="${i}" th:text="${i}">bi-stars</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="orden" th:text="#{promoPortal.form.orden}">Orden</label>
+                    <input class="form-control" type="number" th:field="*{orden}" min="0">
+                    <div class="form-text" th:text="#{promoPortal.form.ordenAyuda}">Las de número menor salen primero.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="fechaInicio" th:text="#{promoPortal.form.fechaInicio}">Inicia</label>
+                    <input class="form-control" type="date" th:field="*{fechaInicio}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="fechaFin" th:text="#{promoPortal.form.fechaFin}">Termina</label>
+                    <input class="form-control" type="date" th:field="*{fechaFin}">
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{activa}">
+                        <label class="form-check-label" for="activa1" th:text="#{promoPortal.form.activa}">Activa</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="imagen" th:text="#{promoPortal.form.imagen}">Imagen</label>
+                    <div class="mb-2" th:if="${form.imagenUrl != null}">
+                        <img class="pz-miniatura-grande" th:src="${form.imagenUrl}" th:alt="#{promoPortal.form.imagenActual}">
+                        <div class="form-text" th:text="#{promoPortal.form.imagenActual}">Imagen actual</div>
+                    </div>
+                    <input class="form-control pz-input-imagen" type="file" name="imagen" id="imagen" accept="image/jpeg,image/png,image/webp"
+                           th:attr="data-mensaje-tamano=#{imagen.error.tamano}">
+                    <div class="form-text" th:text="${form.imagenUrl != null} ? #{imagen.ayuda.reemplazar} : #{imagen.ayuda.opcional}">JPG, PNG o WEBP de hasta 5 MB.</div>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <a class="btn pz-pill" th:href="@{/portal/promociones}" th:text="#{promoPortal.form.cancelar}">Cancelar</a>
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{promoPortal.form.guardar}">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // avisa si el archivo pesa más de 5 MB y bloquea el envío; el servidor lo valida de todos modos
+    document.querySelectorAll('.pz-input-imagen').forEach(function (campo) {
+        campo.addEventListener('change', function () {
+            var muyGrande = campo.files.length && campo.files[0].size > 5 * 1024 * 1024;
+            campo.setCustomValidity(muyGrande ? campo.getAttribute('data-mensaje-tamano') : '');
+            if (muyGrande) { campo.reportValidity(); }
+        });
+    });
+</script>
+</body>
+</html>

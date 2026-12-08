@@ -29,7 +29,7 @@ public final class Permisos {
         POR_ROL.put(SUPERVISOR, EnumSet.of(Permiso.AGENDA, Permiso.MENU, Permiso.PROMOS, Permiso.REPORTES));
         POR_ROL.put(BARISTA, EnumSet.of(Permiso.AGENDA, Permiso.MENU));
         POR_ROL.put(ESTILISTA, EnumSet.of(Permiso.AGENDA));
-        POR_ROL.put(RECEPCIONISTA, EnumSet.of(Permiso.AGENDA, Permiso.REPORTES));
+        POR_ROL.put(RECEPCIONISTA, EnumSet.of(Permiso.AGENDA, Permiso.PROMOS, Permiso.REPORTES));
     }
 
     private Permisos() {

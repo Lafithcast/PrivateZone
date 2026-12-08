@@ -2,6 +2,7 @@ package PrivateZone.PrivateZone.domain;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "promocion")
@@ -35,6 +36,16 @@ public class Promocion {
     private LocalDate fechaInicio;    // opcional: null = sin límite
 
     private LocalDate fechaFin;       // opcional: null = sin límite
+
+    @Column(length = 300)
+    private String imagenUrl;         // opcional: URL pública de la imagen en Supabase
+
+    // quién la editó por última vez y cuándo
+    @ManyToOne
+    @JoinColumn(name = "actualizado_por")
+    private Colaborador actualizadoPor;
+
+    private LocalDateTime actualizadoEn;
 
     public Promocion() { }
 
@@ -72,4 +83,10 @@ public class Promocion {
     public void setFechaInicio(LocalDate fechaInicio) { this.fechaInicio = fechaInicio; }
     public LocalDate getFechaFin() { return fechaFin; }
     public void setFechaFin(LocalDate fechaFin) { this.fechaFin = fechaFin; }
+    public String getImagenUrl() { return imagenUrl; }
+    public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }
+    public Colaborador getActualizadoPor() { return actualizadoPor; }
+    public void setActualizadoPor(Colaborador actualizadoPor) { this.actualizadoPor = actualizadoPor; }
+    public LocalDateTime getActualizadoEn() { return actualizadoEn; }
+    public void setActualizadoEn(LocalDateTime actualizadoEn) { this.actualizadoEn = actualizadoEn; }
 }

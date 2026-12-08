@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{promoPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('promociones')}"></div>
+    <main class="pz-portal-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 class="pz-h2 m-0" th:text="#{promoPortal.titulo}">Promociones</h1>
+            <a class="btn pz-btn-dark" th:href="@{/portal/promociones/nueva}"><i class="bi bi-plus-lg me-1"></i><span th:text="#{promoPortal.nueva}">Nueva promoción</span></a>
+        </div>
+
+        <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>
+        <div class="alert alert-danger" th:if="${mensajeError != null}" th:text="#{${mensajeError}}">Error</div>
+
+        <!-- ========== CONTADORES POR ESTADO ========== -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-label" th:text="#{promoPortal.conteo.total}">Total</span>
+                    <div class="pz-res-valor" th:text="${portal.total}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-confirmada" th:text="#{promoPortal.estado.VIGENTE}">Vigente</span>
+                    <div class="pz-res-valor" th:text="${portal.vigentes}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-curso" th:text="#{promoPortal.estado.PROGRAMADA}">Programada</span>
+                    <div class="pz-res-valor" th:text="${portal.programadas}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-cancelada" th:text="#{promoPortal.estado.VENCIDA}">Vencida</span>
+                    <div class="pz-res-valor" th:text="${portal.vencidas}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-otro" th:text="#{promoPortal.estado.INACTIVA}">Inactiva</span>
+                    <div class="pz-res-valor" th:text="${portal.inactivas}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== FILTRO Y TABLA ========== -->
+        <div class="pz-card pz-res-tabla-card">
+            <form th:action="@{/portal/promociones}" method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="estado" th:text="#{promoPortal.filtro.estado}">Estado</label>
+                    <select class="form-select" name="estado" id="estado">
+                        <option th:each="e : ${T(java.util.List).of('TODAS', 'VIGENTE', 'PROGRAMADA', 'VENCIDA', 'INACTIVA')}"
+                                th:value="${e}" th:selected="${e == portal.filtro}"
+                                th:text="#{'promoPortal.filtro.' + ${e}}">Todas</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{promoPortal.filtro.aplicar}">Filtrar</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 pz-res-tabla">
+                    <thead>
+                        <tr>
+                            <th th:text="#{promoPortal.col.imagen}">Imagen</th>
+                            <th th:text="#{promoPortal.col.titulo}">Título</th>
+                            <th th:text="#{promoPortal.col.etiqueta}">Etiqueta</th>
+                            <th th:text="#{promoPortal.col.precio}">Precio</th>
+                            <th th:text="#{promoPortal.col.precioAnterior}">Precio anterior</th>
+                            <th th:text="#{promoPortal.col.vigencia}">Vigencia</th>
+                            <th th:text="#{promoPortal.col.estado}">Estado</th>
+                            <th th:text="#{promoPortal.col.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="f : ${portal.promociones}">
+                            <td>
+                                <img th:if="${f.promocion.imagenUrl != null}" class="pz-miniatura" th:src="${f.promocion.imagenUrl}"
+                                     th:alt="${f.promocion.titulo}" loading="lazy">
+                                <span th:unless="${f.promocion.imagenUrl != null}" class="pz-miniatura pz-miniatura-vacia"><i class="bi" th:classappend="${f.promocion.icono}"></i></span>
+                            </td>
+                            <td class="fw-semibold" th:text="${f.promocion.titulo}">Título</td>
+                            <td th:text="${f.promocion.etiqueta}">Etiqueta</td>
+                            <td class="text-nowrap">₡<span th:text="${#numbers.formatInteger(f.promocion.precio, 1, 'POINT')}">0</span></td>
+                            <td class="text-nowrap">
+                                <span th:if="${f.promocion.precioAnterior != null}">₡<span th:text="${#numbers.formatInteger(f.promocion.precioAnterior, 1, 'POINT')}">0</span></span>
+                                <span th:unless="${f.promocion.precioAnterior != null}">—</span>
+                            </td>
+                            <td class="text-nowrap">
+                                <span th:if="${f.promocion.fechaInicio == null and f.promocion.fechaFin == null}" th:text="#{promoPortal.vigencia.siempre}">Sin límite</span>
+                                <span th:if="${f.promocion.fechaInicio != null and f.promocion.fechaFin == null}"
+                                      th:text="#{promoPortal.vigencia.desde(${#temporals.format(f.promocion.fechaInicio, 'dd/MM/yyyy')})}">Desde</span>
+                                <span th:if="${f.promocion.fechaInicio == null and f.promocion.fechaFin != null}"
+                                      th:text="#{promoPortal.vigencia.hasta(${#temporals.format(f.promocion.fechaFin, 'dd/MM/yyyy')})}">Hasta</span>
+                                <span th:if="${f.promocion.fechaInicio != null and f.promocion.fechaFin != null}"
+                                      th:text="#{promoPortal.vigencia.rango(${#temporals.format(f.promocion.fechaInicio, 'dd/MM/yyyy')}, ${#temporals.format(f.promocion.fechaFin, 'dd/MM/yyyy')})}">Rango</span>
+                            </td>
+                            <td><span class="pz-res-estado" th:classappend="${f.estadoClase}" th:text="#{'promoPortal.estado.' + ${f.estado}}">Vigente</span></td>
+                            <td>
+                                <div class="pz-agenda-acciones">
+                                    <a class="btn btn-sm pz-pill" th:href="@{/portal/promociones/{id}/editar(id=${f.promocion.id})}" th:text="#{promoPortal.accion.editar}">Editar</a>
+                                    <form th:action="@{/portal/promociones/{id}/activa(id=${f.promocion.id})}" method="post">
+                                        <input type="hidden" name="activa" th:value="${!f.promocion.activa}">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark"
+                                                th:text="${f.promocion.activa} ? #{promoPortal.accion.desactivar} : #{promoPortal.accion.activar}">Desactivar</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                            th:attr="data-bs-target='#modalEliminar' + ${f.promocion.id}"
+                                            th:text="#{promoPortal.accion.eliminar}">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(portal.promociones)}">
+                            <td colspan="8" class="text-center pz-text" th:text="#{promoPortal.vacio}">No hay promociones con este filtro.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- un modal de confirmación por cada promoción -->
+        <div class="modal fade" th:each="f : ${portal.promociones}" th:id="'modalEliminar' + ${f.promocion.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" th:text="#{promoPortal.eliminar.titulo}">Eliminar promoción</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{promoPortal.eliminar.no}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1" th:text="#{promoPortal.eliminar.pregunta}">¿Seguro que querés eliminar esta promoción?</p>
+                        <p class="pz-res-detalle mb-0" th:text="${f.promocion.titulo}">Título</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn pz-pill" data-bs-dismiss="modal" th:text="#{promoPortal.eliminar.no}">No, volver</button>
+                        <form th:action="@{/portal/promociones/{id}/eliminar(id=${f.promocion.id})}" method="post">
+                            <button type="submit" class="btn btn-danger" th:text="#{promoPortal.eliminar.si}">Sí, eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -15,6 +15,11 @@ Spring Boot 4.1.2 · Java 17 · Thymeleaf · Bootstrap · Spring Security · MyS
 Para recuperar contraseña e invitar colaboradores se usa Spring Mail. Configurá `spring.mail.host`, `spring.mail.port`, `spring.mail.username` y `spring.mail.password` (ver el `.example`) y `app.base-url`.
 Si no hay SMTP configurado, **el enlace se imprime en la consola** de NetBeans y se puede copiar a mano.
 
+### Imágenes (Supabase Storage, opcional)
+
+Las imágenes de promociones y de la galería del Salón se suben al servidor y este las guarda en un bucket público de Supabase Storage (por defecto `privatezone`). Agregá en `src/main/resources/application-local.properties` (no se sube al repositorio) las propiedades `supabase.url`, `supabase.bucket` y `supabase.secret-key` (ver el `.example`). La llave secreta solo la usa el servidor: nunca va al navegador ni a los logs.
+Si no están configuradas la aplicación arranca igual, pero los formularios avisan que el almacenamiento de imágenes no está configurado. Si ya tenías la base, corré los cambios de `database/private_zone.sql` marcados como `PARTE 2 · GALERÍA Y PROMOCIONES`.
+
 ## Usuarios de prueba
 
 Contraseña de todos: `PrivateZone#2026`
@@ -37,7 +42,7 @@ En el login hay que elegir el rol que corresponde al usuario.
 | Supervisor | ✔ | ✔ | ✔ | | ✔ |
 | Barista | ✔ | ✔ | | | |
 | Estilista | ✔ | | | | |
-| Recepcionista | ✔ | | | | ✔ |
+| Recepcionista | ✔ | | ✔ | | ✔ |
 
 La tabla vive en `security/Permisos.java`. El menú lateral solo muestra lo permitido y `SecurityConfig` bloquea el resto (acceso denegado).
 

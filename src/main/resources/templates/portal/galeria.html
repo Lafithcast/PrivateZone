@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{galeriaPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('galeria')}"></div>
+    <main class="pz-portal-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 class="pz-h2 m-0" th:text="#{galeriaPortal.titulo}">Galería del Salón</h1>
+            <a class="btn pz-btn-dark" th:href="@{/portal/galeria/nueva}"><i class="bi bi-plus-lg me-1"></i><span th:text="#{galeriaPortal.nueva}">Nueva imagen</span></a>
+        </div>
+
+        <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>
+        <div class="alert alert-danger" th:if="${mensajeError != null}" th:text="#{${mensajeError}}">Error</div>
+
+        <div class="pz-card pz-res-tabla-card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 pz-res-tabla">
+                    <thead>
+                        <tr>
+                            <th th:text="#{galeriaPortal.col.imagen}">Imagen</th>
+                            <th th:text="#{galeriaPortal.col.titulo}">Título</th>
+                            <th th:text="#{galeriaPortal.col.categoria}">Categoría</th>
+                            <th th:text="#{galeriaPortal.col.orden}">Orden</th>
+                            <th th:text="#{galeriaPortal.col.estado}">Estado</th>
+                            <th th:text="#{galeriaPortal.col.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g : ${imagenes}">
+                            <td><img class="pz-miniatura" th:src="${g.imagenUrl}" th:alt="${g.titulo}" loading="lazy"></td>
+                            <td>
+                                <span class="fw-semibold" th:text="${g.titulo}">Título</span>
+                                <small class="pz-res-detalle d-block" th:if="${g.descripcion != null}" th:text="${g.descripcion}">Descripción</small>
+                            </td>
+                            <td th:text="${g.categoria != null} ? ${g.categoria.nombre} : #{galeriaPortal.sinCategoria}">Categoría</td>
+                            <td th:text="${g.orden}">0</td>
+                            <td>
+                                <span class="pz-res-estado" th:classappend="${g.activa} ? 'pz-res-confirmada' : 'pz-res-otro'"
+                                      th:text="${g.activa} ? #{galeriaPortal.estado.activa} : #{galeriaPortal.estado.inactiva}">Activa</span>
+                            </td>
+                            <td>
+                                <div class="pz-agenda-acciones">
+                                    <a class="btn btn-sm pz-pill" th:href="@{/portal/galeria/{id}/editar(id=${g.id})}" th:text="#{galeriaPortal.accion.editar}">Editar</a>
+                                    <form th:action="@{/portal/galeria/{id}/activa(id=${g.id})}" method="post">
+                                        <input type="hidden" name="activa" th:value="${!g.activa}">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark"
+                                                th:text="${g.activa} ? #{galeriaPortal.accion.desactivar} : #{galeriaPortal.accion.activar}">Desactivar</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                            th:attr="data-bs-target='#modalEliminar' + ${g.id}"
+                                            th:text="#{galeriaPortal.accion.eliminar}">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(imagenes)}">
+                            <td colspan="6" class="text-center pz-text" th:text="#{galeriaPortal.vacio}">Todavía no hay imágenes.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- un modal de confirmación por cada imagen -->
+        <div class="modal fade" th:each="g : ${imagenes}" th:id="'modalEliminar' + ${g.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" th:text="#{galeriaPortal.eliminar.titulo}">Eliminar imagen</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{galeriaPortal.eliminar.no}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1" th:text="#{galeriaPortal.eliminar.pregunta}">¿Seguro que querés eliminar esta imagen?</p>
+                        <p class="pz-res-detalle mb-0" th:text="${g.titulo}">Título</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn pz-pill" data-bs-dismiss="modal" th:text="#{galeriaPortal.eliminar.no}">No, volver</button>
+                        <form th:action="@{/portal/galeria/{id}/eliminar(id=${g.id})}" method="post">
+                            <button type="submit" class="btn btn-danger" th:text="#{galeriaPortal.eliminar.si}">Sí, eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

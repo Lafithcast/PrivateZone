@@ -22,8 +22,6 @@
         </div>
     </div>
 
-    <div class="alert alert-success" th:if="${resenaOk}" th:text="#{resenas.ok}">Gracias</div>
-
     <div class="row g-4">
         <!-- ===================== RESEÑAS APROBADAS ===================== -->
         <div class="col-lg-7">
@@ -42,8 +40,11 @@
 
         <!-- ===================== FORMULARIO ===================== -->
         <div class="col-lg-5">
-            <div class="pz-card p-4">
-                <h2 class="pz-h3 mb-3" th:text="#{resenas.form.titulo}">Deja tu reseña</h2>
+            <!-- ancla: tras enviar, la página vuelve aquí para que se vean el aviso o los errores -->
+            <div class="pz-card p-4" id="formulario-resena">
+                <h2 class="pz-h3 mb-3" th:text="#{resenas.form.titulo}">Dejá tu reseña</h2>
+
+                <div class="alert alert-success" th:if="${resenaOk}" th:text="#{resenas.ok}">Gracias</div>
 
                 <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
                     <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
