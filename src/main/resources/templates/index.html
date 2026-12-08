@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Private Zone Wellness · Café y Salón')}"></head>
+<head th:replace="~{fragments/layout :: head(#{title.home})}"></head>
 <body>
 
 <header th:replace="~{fragments/layout :: header}"></header>
@@ -101,7 +101,7 @@
                         <div th:each="b : ${baristas}" class="pz-persona text-center">
                             <div class="pz-avatar mx-auto" th:text="${b.iniciales}">MR</div>
                             <strong class="d-block small mt-2" th:text="${b.nombre}">Nombre</strong>
-                            <small class="pz-persona-rol" th:text="${b.rol?.nombre}">Rol</small>
+                            <small class="pz-persona-rol" th:text="${b.puesto}">Rol</small>
                         </div>
                     </div>
                 </div>
@@ -154,7 +154,7 @@
                         <div th:each="e : ${especialistas}" class="pz-persona text-center">
                             <div class="pz-avatar mx-auto" th:text="${e.iniciales}">AS</div>
                             <strong class="d-block small mt-2" th:text="${e.nombre}">Nombre</strong>
-                            <small class="pz-persona-rol" th:text="${e.rol?.nombre}">Rol</small>
+                            <small class="pz-persona-rol" th:text="${e.puesto}">Rol</small>
                         </div>
                     </div>
                 </div>

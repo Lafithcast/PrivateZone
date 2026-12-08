@@ -17,4 +17,7 @@ public interface ColaboradorRepository extends JpaRepository<Colaborador, Long> 
     // para iniciar sesión: el colaborador con ese correo corporativo, con su rol cargado
     @EntityGraph(attributePaths = "rol")
     Optional<Colaborador> findByCorreo(String correo);
+
+    // administradores activos que pueden iniciar sesión (tienen contraseña): siempre debe quedar al menos uno
+    long countByRol_CodigoAndEstadoAndPasswordIsNotNull(String codigo, String estado);
 }

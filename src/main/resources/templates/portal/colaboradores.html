@@ -1,42 +1,100 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Private Zone Colaboradores')}"></head>
+<head th:replace="~{fragments/layout :: head(#{title.portal.colaboradores})}"></head>
 <body>
 <header th:replace="~{fragments/portal :: topbar}"></header>
 <div class="pz-portal-layout">
     <div th:replace="~{fragments/portal :: menu('colaboradores')}"></div>
     <main class="pz-portal-content">
-        <h1 class="pz-h3 mb-3" th:text="#{portal.colaboradores.titulo}">Colaboradores</h1>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h1 class="pz-h2 mb-1" th:text="#{portal.colaboradores.titulo}">Colaboradores</h1>
+                <p class="pz-text mb-0" th:text="#{portal.colaboradores.subtitulo}">Personal, turnos y permisos de acceso al panel</p>
+            </div>
+            <a class="btn pz-btn-dark" th:href="@{/portal/colaboradores/nuevo}">
+                <i class="bi bi-person-plus me-1"></i><span th:text="#{portal.colaboradores.invitar}">Invitar colaborador</span>
+            </a>
+        </div>
 
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th th:text="#{portal.colaboradores.nombre}">Nombre</th>
-                    <th th:text="#{portal.colaboradores.rol}">Rol</th>
-                    <th th:text="#{portal.colaboradores.area}">Área</th>
-                    <th th:text="#{portal.colaboradores.estado}">Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="c : ${colaboradores}">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="pz-avatar flex-shrink-0" th:text="${c.iniciales}">MR</div>
-                            <span th:text="${c.nombre}">Nombre</span>
-                        </div>
-                    </td>
-                    <td th:text="${c.rol != null} ? ${c.rol.nombre} : '—'">Rol</td>
-                    <td th:text="${c.area == 'CAFE'} ? #{portal.colaboradores.area.cafe} : (${c.area == 'SALON'} ? #{portal.colaboradores.area.salon} : ${c.area})">Área</td>
-                    <td>
-                        <span class="badge" th:classappend="${c.estado == 'ACTIVO'} ? 'text-bg-success' : 'text-bg-secondary'"
-                              th:text="${c.estado == 'ACTIVO'} ? #{portal.colaboradores.estado.activo} : (${c.estado == 'INACTIVO'} ? #{portal.colaboradores.estado.inactivo} : ${c.estado})">Estado</span>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(colaboradores)}">
-                    <td colspan="4" class="text-center pz-text" th:text="#{portal.colaboradores.vacio}">No hay colaboradores registrados.</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="alert alert-success" th:if="${ok != null}" th:text="#{${ok}}">Listo</div>
+        <div class="alert alert-danger" th:if="${error != null}" th:text="#{${error}}">Error</div>
+
+        <!-- ========== PERSONAS POR ROL ========== -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl" th:each="r : ${roles}">
+                <div class="pz-card pz-res-stat h-100">
+                    <span class="pz-res-label" th:text="#{|rol.${r.codigo}|}">Administrador</span>
+                    <div class="pz-res-valor" th:text="${conteoRoles.get(r.id) ?: 0}">1</div>
+                    <div class="pz-res-detalle" th:text="#{|rol.${r.codigo}.permisos|}">Acceso total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PERSONAL ========== -->
+        <div class="pz-card pz-res-tabla-card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 pz-res-tabla">
+                    <thead>
+                        <tr>
+                            <th th:text="#{portal.colaboradores.nombre}">Colaborador</th>
+                            <th th:text="#{portal.colaboradores.rol}">Rol</th>
+                            <th th:text="#{portal.colaboradores.area}">Área</th>
+                            <th th:text="#{portal.colaboradores.puesto}">Puesto</th>
+                            <th class="text-center" th:each="p : ${todosPermisos}" th:text="#{|permiso.${p}|}">Agenda</th>
+                            <th th:text="#{portal.colaboradores.estado}">Estado</th>
+                            <th th:text="#{portal.colaboradores.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${colaboradores}"
+                            th:with="perm=${c.rol != null} ? ${permisosPorRol.get(c.rol.codigo)} : null">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="pz-avatar flex-shrink-0" th:text="${c.iniciales}">MR</div>
+                                    <div class="d-flex flex-column lh-sm">
+                                        <span class="fw-semibold" th:text="${c.nombre}">Nombre</span>
+                                        <small class="text-muted" th:text="${c.correo != null} ? ${c.correo} : #{portal.colaboradores.sinCorreo}">correo</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${c.rol != null} ? #{|rol.${c.rol.codigo}|} : '—'">Rol</td>
+                            <td th:text="#{|portal.colaboradores.area.${#strings.toLowerCase(c.area)}|}">Área</td>
+                            <td th:text="${c.puesto != null} ? ${c.puesto} : '—'">Puesto</td>
+                            <td class="text-center" th:each="p : ${todosPermisos}">
+                                <i class="bi bi-check-circle-fill text-success" th:if="${perm != null and perm.contains(p)}"></i>
+                                <span class="text-muted" th:unless="${perm != null and perm.contains(p)}">—</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${c.estado == 'ACTIVO'} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${c.estado == 'ACTIVO'} ? #{portal.colaboradores.estado.activo} : #{portal.colaboradores.estado.inactivo}">Estado</span>
+                                <span class="badge text-bg-warning" th:if="${c.correo != null and c.password == null}"
+                                      th:text="#{portal.colaboradores.estado.pendiente}">Invitación pendiente</span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a class="btn btn-sm btn-outline-dark" th:href="@{/portal/colaboradores/{id}/editar(id=${c.id})}"
+                                       th:text="#{portal.colaboradores.editar}">Editar</a>
+                                    <form th:if="${c.correo != null and c.password == null}" th:action="@{/portal/colaboradores/{id}/invitar(id=${c.id})}"
+                                          method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark" th:text="#{portal.colaboradores.reenviar}">Reenviar invitación</button>
+                                    </form>
+                                    <form th:action="@{/portal/colaboradores/{id}/estado(id=${c.id})}" method="post" class="m-0"
+                                          th:data-confirm="${c.estado == 'ACTIVO'} ? #{portal.colaboradores.confirmar.desactivar} : #{portal.colaboradores.confirmar.activar}"
+                                          onsubmit="return confirm(this.dataset.confirm)">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${c.estado == 'ACTIVO'} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                                th:text="${c.estado == 'ACTIVO'} ? #{portal.colaboradores.desactivar} : #{portal.colaboradores.activar}">Desactivar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(colaboradores)}">
+                            <td colspan="10" class="text-center pz-text" th:text="#{portal.colaboradores.vacio}">No hay colaboradores registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>

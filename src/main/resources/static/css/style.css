@@ -102,6 +102,7 @@ body {
     color: #e9e3d8; font-size: .9rem; font-weight: 500; text-decoration: none; }
 .pz-portal-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .pz-portal-sub { padding-left: 2.6rem; }
+button.pz-portal-item { background: transparent; border: 0; width: 100%; text-align: left; }
 .pz-portal-group { display: flex; align-items: center; gap: .6rem; padding: .55rem .9rem; margin-top: .25rem;
     font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--pz-gold); }
 .pz-portal-active, .pz-portal-active:hover { background: var(--pz-gold); color: #fff; }
@@ -148,3 +149,13 @@ body {
 
 /* ===== PARTE 2 · AGENDA ===== */
 .pz-agenda-acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+/* ---------- Selector de idioma (ES / EN) ---------- */
+.pz-lang-link { padding: .25rem .6rem; border-radius: 50rem; font-size: .75rem; font-weight: 600;
+    color: var(--pz-dark); text-decoration: none; border: 1px solid var(--pz-line); }
+.pz-lang-link:hover { background: var(--pz-line); color: var(--pz-dark); }
+.pz-lang-active, .pz-lang-active:hover { background: var(--pz-gold); border-color: var(--pz-gold); color: #fff; }
+
+/* ---------- Menú lateral: quién inició sesión ---------- */
+.pz-portal-user { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem 1rem; margin-bottom: .5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .12); color: #fff; }
+.pz-portal-user small { color: #b9afa0; }
