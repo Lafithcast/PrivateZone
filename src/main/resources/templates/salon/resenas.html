@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.salon})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/area-bar :: salon('servicios')}"></div>
+
+<main class="container-xxl px-4 py-5">
+    <div class="pz-card p-4 p-lg-5 mb-4">
+        <a class="small" th:href="@{/salon#servicios}"><i class="bi bi-arrow-left me-1"></i><span th:text="#{resenas.volver}">Volver a servicios</span></a>
+        <p class="pz-eyebrow mt-3 mb-2" th:text="#{resenas.titulo}">RESEÑAS</p>
+        <h1 class="pz-h2" th:text="${servicio.nombre}">Servicio</h1>
+        <p class="pz-text" th:text="${servicio.descripcion}">Descripción</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <th:block th:if="${resumen != null}">
+                <span th:replace="~{fragments/resenas :: estrellas(${resumen.promedio})}"></span>
+                <strong th:text="${#numbers.formatDecimal(resumen.promedio, 1, 1)}">4.5</strong>
+                <span class="text-muted" th:text="#{resenas.cantidad(${resumen.cantidad})}">2 reseñas</span>
+            </th:block>
+            <span class="text-muted" th:if="${resumen == null}" th:text="#{resenas.sinResenas}">Sin reseñas todavía</span>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${resenaOk}" th:text="#{resenas.ok}">Gracias</div>
+
+    <div class="row g-4">
+        <!-- ===================== RESEÑAS APROBADAS ===================== -->
+        <div class="col-lg-7">
+            <h2 class="pz-h3 mb-3" th:text="#{resenas.lista.titulo}">Opiniones de clientes</h2>
+            <p class="pz-text" th:if="${#lists.isEmpty(resenas)}" th:text="#{resenas.lista.vacio}">Todavía no hay reseñas.</p>
+            <div class="pz-cat mb-3" th:each="r : ${resenas}">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span th:replace="~{fragments/resenas :: estrellas(${r.calificacion})}"></span>
+                    <strong th:text="${r.nombre}">Nombre</strong>
+                    <small class="text-muted ms-auto" th:text="${#temporals.format(r.creadaEn, 'dd/MM/yyyy')}">01/01/2026</small>
+                </div>
+                <!-- el texto de la persona siempre se escapa -->
+                <p class="mb-0 pz-resena-texto" th:text="${r.comentario}">Comentario</p>
+            </div>
+        </div>
+
+        <!-- ===================== FORMULARIO ===================== -->
+        <div class="col-lg-5">
+            <div class="pz-card p-4">
+                <h2 class="pz-h3 mb-3" th:text="#{resenas.form.titulo}">Deja tu reseña</h2>
+
+                <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                    <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+                </div>
+
+                <form th:action="@{/salon/servicios/{id}/resenas(id=${servicio.id})}" method="post" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="nombre" th:text="#{resenas.form.nombre}">Tu nombre</label>
+                        <input class="form-control" type="text" name="nombre" id="nombre" maxlength="80"
+                               th:value="${resenaForm.nombre}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="calificacion" th:text="#{resenas.form.calificacion}">Calificación</label>
+                        <select class="form-select" name="calificacion" id="calificacion" required>
+                            <option value="" disabled th:selected="${resenaForm.calificacion == null}" th:text="#{resenas.form.elegir}">Selecciona una calificación</option>
+                            <option th:each="i : ${#numbers.sequence(5, 1, -1)}" th:value="${i}"
+                                    th:selected="${resenaForm.calificacion != null and resenaForm.calificacion == i}"
+                                    th:text="#{'resenas.form.cal.' + ${i}}">5 · Excelente</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="comentario" th:text="#{resenas.form.comentario}">Tu comentario</label>
+                        <textarea class="form-control" name="comentario" id="comentario" rows="4" maxlength="500"
+                                  th:text="${resenaForm.comentario}" required></textarea>
+                        <div class="form-text" th:text="#{resenas.form.comentarioAyuda}">Máximo 500 caracteres.</div>
+                    </div>
+                    <!-- campo señuelo contra bots: se oculta con CSS y las personas no lo llenan -->
+                    <div class="pz-hp" aria-hidden="true">
+                        <label for="web" th:text="#{resenas.form.honeypot}">Déjalo vacío</label>
+                        <input type="text" name="web" id="web" tabindex="-1" autocomplete="off">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn pz-btn-dark" th:text="#{resenas.form.enviar}">Enviar reseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

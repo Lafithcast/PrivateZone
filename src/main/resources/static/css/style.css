@@ -159,3 +159,8 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 .pz-portal-user { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem 1rem; margin-bottom: .5rem;
     border-bottom: 1px solid rgba(255, 255, 255, .12); color: #fff; }
 .pz-portal-user small { color: #b9afa0; }
+
+/* ===== PARTE 2 · RESEÑAS ===== */
+.pz-estrellas { color: var(--pz-gold); white-space: nowrap; }
+.pz-resena-texto { white-space: pre-line; overflow-wrap: anywhere; }
+.pz-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

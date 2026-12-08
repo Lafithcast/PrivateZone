@@ -120,6 +120,26 @@ CREATE TABLE servicio_especialista (
     CONSTRAINT fk_servesp_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id)
 ) ENGINE=InnoDB;
 
+-- ===== PARTE 2 · RESEÑAS =====
+-- reseñas de servicios del Salón: nacen PENDIENTE y solo se publican las APROBADA; estado: PENDIENTE, APROBADA o RECHAZADA
+CREATE TABLE resena (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    servicio_id BIGINT NOT NULL,
+    nombre VARCHAR(80) NOT NULL,
+    calificacion TINYINT NOT NULL,
+    comentario VARCHAR(500) NOT NULL,
+    estado VARCHAR(10) NOT NULL DEFAULT 'PENDIENTE',
+    creada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    moderada_por BIGINT,
+    moderada_en DATETIME,
+    PRIMARY KEY (id),
+    -- reseñas aprobadas de un servicio (vista pública) y cola de moderación por estado
+    KEY idx_resena_servicio_estado (servicio_id, estado),
+    KEY idx_resena_estado_creada (estado, creada_en),
+    CONSTRAINT fk_resena_servicio FOREIGN KEY (servicio_id) REFERENCES servicio (id),
+    CONSTRAINT fk_resena_moderador FOREIGN KEY (moderada_por) REFERENCES colaborador (id)
+) ENGINE=InnoDB;
+
 CREATE TABLE cita (
     id BIGINT NOT NULL AUTO_INCREMENT,
     servicio_id BIGINT NOT NULL,
@@ -252,3 +272,16 @@ JOIN categoria cat ON cat.id = s.categoria_id
 JOIN colaborador c ON c.area = 'SALON'
 WHERE (cat.nombre IN ('Corte y Estilismo', 'Barbería y Peluquería') AND c.puesto = 'Estilista')
    OR (cat.nombre = 'Uñas' AND c.puesto = 'Especialista en uñas');
+
+-- ===== PARTE 2 · RESEÑAS =====
+-- Datos de ejemplo: reseñas aprobadas para que la vista pública tenga contenido
+INSERT INTO resena (servicio_id, nombre, calificacion, comentario, estado, creada_en, moderada_por, moderada_en) VALUES
+((SELECT id FROM servicio WHERE nombre = 'Corte de cabello'), 'María Fernández', 5,
+ 'Me escucharon y el corte quedó tal como lo quería. Muy atentas.', 'APROBADA', '2026-09-12 10:30:00',
+ (SELECT id FROM colaborador WHERE correo = 'admin@privatezone.cr'), '2026-09-12 15:00:00'),
+((SELECT id FROM servicio WHERE nombre = 'Manicura'), 'Andrea Solís', 4,
+ 'Muy buen acabado y el esmalte duró varias semanas. El lugar es tranquilo.', 'APROBADA', '2026-09-20 16:10:00',
+ (SELECT id FROM colaborador WHERE correo = 'admin@privatezone.cr'), '2026-09-21 09:00:00'),
+((SELECT id FROM servicio WHERE nombre = 'Limpieza facial profunda'), 'Carolina Jiménez', 5,
+ 'Salí con la piel renovada. Lo recomiendo.', 'APROBADA', '2026-10-01 11:45:00',
+ (SELECT id FROM colaborador WHERE correo = 'admin@privatezone.cr'), '2026-10-01 14:00:00');
