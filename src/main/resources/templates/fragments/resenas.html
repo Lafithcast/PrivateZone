@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ========== ESTRELLAS (parámetro: valor de 0 a 5, entero o con decimales) ========== -->
+<span th:fragment="estrellas(valor)" class="pz-estrellas" role="img"
+      th:aria-label="#{resenas.calificacion.aria(${#numbers.formatDecimal(valor, 1, 1)})}">
+    <i th:each="i : ${#numbers.sequence(1, 5)}" class="bi"
+       th:classappend="${valor >= i - 0.25} ? 'bi-star-fill' : (${valor >= i - 0.75} ? 'bi-star-half' : 'bi-star')"></i>
+</span>
+
+</body>
+</html>

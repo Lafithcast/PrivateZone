@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{resenasPortal.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('resenas')}"></div>
+    <main class="pz-portal-content">
+        <h1 class="pz-h2 mb-3" th:text="#{resenasPortal.titulo}">Reseñas de servicios</h1>
+
+        <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>
+        <div class="alert alert-danger" th:if="${mensajeError != null}" th:text="#{${mensajeError}}">Error</div>
+
+        <!-- ========== CONTADORES POR ESTADO ========== -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-label" th:text="#{resenasPortal.conteo.total}">Total</span>
+                    <div class="pz-res-valor" th:text="${moderacion.total}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-pendiente" th:text="#{resenasPortal.estado.PENDIENTE}">Pendiente</span>
+                    <div class="pz-res-valor" th:text="${moderacion.pendientes}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-confirmada" th:text="#{resenasPortal.estado.APROBADA}">Aprobada</span>
+                    <div class="pz-res-valor" th:text="${moderacion.aprobadas}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pz-card pz-res-stat">
+                    <span class="pz-res-estado pz-res-cancelada" th:text="#{resenasPortal.estado.RECHAZADA}">Rechazada</span>
+                    <div class="pz-res-valor" th:text="${moderacion.rechazadas}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== FILTRO Y TABLA ========== -->
+        <div class="pz-card pz-res-tabla-card">
+            <form th:action="@{/portal/resenas}" method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="estado" th:text="#{resenasPortal.filtro.estado}">Estado</label>
+                    <select class="form-select" name="estado" id="estado">
+                        <option th:each="e : ${T(java.util.List).of('PENDIENTE', 'APROBADA', 'RECHAZADA', 'TODAS')}"
+                                th:value="${e}" th:selected="${e == moderacion.filtro}"
+                                th:text="#{'resenasPortal.filtro.' + ${e}}">Pendientes</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{resenasPortal.filtro.aplicar}">Filtrar</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 pz-res-tabla">
+                    <thead>
+                        <tr>
+                            <th th:text="#{resenasPortal.col.servicio}">Servicio</th>
+                            <th th:text="#{resenasPortal.col.cliente}">Cliente</th>
+                            <th th:text="#{resenasPortal.col.calificacion}">Calificación</th>
+                            <th th:text="#{resenasPortal.col.comentario}">Comentario</th>
+                            <th th:text="#{resenasPortal.col.fecha}">Fecha</th>
+                            <th th:text="#{resenasPortal.col.estado}">Estado</th>
+                            <th th:text="#{resenasPortal.col.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="f : ${moderacion.resenas}">
+                            <td th:text="${f.resena.servicio.nombre}">Servicio</td>
+                            <td th:text="${f.resena.nombre}">Cliente</td>
+                            <td><span th:replace="~{fragments/resenas :: estrellas(${f.resena.calificacion})}"></span></td>
+                            <!-- el texto de la persona siempre se escapa -->
+                            <td class="pz-resena-texto" th:text="${f.resena.comentario}">Comentario</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(f.resena.creadaEn, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</td>
+                            <td>
+                                <span class="pz-res-estado" th:classappend="${f.estadoClase}" th:text="#{'resenasPortal.estado.' + ${f.resena.estado}}">Pendiente</span>
+                                <small class="pz-res-detalle d-block" th:if="${f.resena.moderadaPor != null}"
+                                       th:text="#{resenasPortal.moderadaPor(${f.resena.moderadaPor.nombre})}">Moderada por</small>
+                            </td>
+                            <td>
+                                <div class="pz-agenda-acciones">
+                                    <form th:each="a : ${f.acciones}" th:action="@{/portal/resenas/{id}/estado(id=${f.resena.id})}" method="post">
+                                        <input type="hidden" name="estado" th:value="${a}">
+                                        <input type="hidden" name="filtro" th:value="${moderacion.filtro}">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${a == 'APROBADA'} ? 'pz-btn-dark' : 'btn-outline-danger'"
+                                                th:text="#{'resenasPortal.accion.' + ${a}}">Acción</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(moderacion.resenas)}">
+                            <td colspan="7" class="text-center pz-text" th:text="#{resenasPortal.vacio}">No hay reseñas con este filtro.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

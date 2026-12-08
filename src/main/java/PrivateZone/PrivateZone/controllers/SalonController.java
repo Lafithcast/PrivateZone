@@ -3,6 +3,7 @@ package PrivateZone.PrivateZone.controllers;
 import PrivateZone.PrivateZone.domain.Categoria;
 import PrivateZone.PrivateZone.domain.Servicio;
 import PrivateZone.PrivateZone.service.CategoriaService;
+import PrivateZone.PrivateZone.service.ResenaService;
 import PrivateZone.PrivateZone.service.ServicioService;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,10 +19,13 @@ public class SalonController {
 
     private final CategoriaService categoriaService;
     private final ServicioService servicioService;
+    private final ResenaService resenaService;
 
-    public SalonController(CategoriaService categoriaService, ServicioService servicioService) {
+    public SalonController(CategoriaService categoriaService, ServicioService servicioService,
+            ResenaService resenaService) {
         this.categoriaService = categoriaService;
         this.servicioService = servicioService;
+        this.resenaService = resenaService;
     }
 
     @GetMapping
@@ -39,6 +43,8 @@ public class SalonController {
 
         model.addAttribute("categorias", categorias);
         model.addAttribute("serviciosPorCategoria", serviciosPorCategoria);
+        // promedio y cantidad de reseñas aprobadas por servicio, en una sola consulta
+        model.addAttribute("resumenResenas", resenaService.getResumenPorServicio());
         return "salon/inicio";
     }
 }

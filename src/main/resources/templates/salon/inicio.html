@@ -7,6 +7,7 @@
 
 <main class="container-xxl px-4 py-5">
     <div class="alert alert-success" th:if="${citaOk}" th:text="#{agenda.ok}">Cita registrada</div>
+    <div class="alert alert-danger" th:if="${resenaError != null}" th:text="#{${resenaError}}">Error</div>
 
     <!-- ===================== RESUMEN ===================== -->
     <div class="pz-card p-4 p-lg-5 mb-4">
@@ -45,6 +46,16 @@
                         <p class="pz-cat-desc" th:text="${s.descripcion}">Descripción</p>
                         <p class="mb-1 small" th:text="#{salonpag.minutos(${s.duracionMinutos})}">45 min</p>
                         <p class="fw-semibold mb-0">₡<span th:text="${#numbers.formatInteger(s.precio, 1, 'POINT')}">0</span></p>
+                        <!-- reseñas aprobadas: promedio en estrellas y cantidad -->
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2" th:with="r=${resumenResenas.get(s.id)}">
+                            <th:block th:if="${r != null}">
+                                <span th:replace="~{fragments/resenas :: estrellas(${r.promedio})}"></span>
+                                <small th:text="${#numbers.formatDecimal(r.promedio, 1, 1)}">4.5</small>
+                                <small class="text-muted" th:text="#{resenas.cantidad(${r.cantidad})}">2 reseñas</small>
+                            </th:block>
+                            <small class="text-muted" th:if="${r == null}" th:text="#{resenas.sinResenas}">Sin reseñas todavía</small>
+                            <a class="small ms-auto" th:href="@{/salon/servicios/{id}/resenas(id=${s.id})}" th:text="#{resenas.ver}">Ver y dejar reseñas</a>
+                        </div>
                     </div>
                 </div>
             </div>
