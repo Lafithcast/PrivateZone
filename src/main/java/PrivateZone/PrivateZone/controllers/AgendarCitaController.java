@@ -4,6 +4,7 @@ import PrivateZone.PrivateZone.domain.Cita;
 import PrivateZone.PrivateZone.domain.Colaborador;
 import PrivateZone.PrivateZone.domain.Servicio;
 import PrivateZone.PrivateZone.dto.CitaForm;
+import PrivateZone.PrivateZone.service.AgendaException;
 import PrivateZone.PrivateZone.service.CitaService;
 import PrivateZone.PrivateZone.service.ServicioService;
 import java.time.LocalDate;
@@ -141,7 +142,13 @@ public class AgendarCitaController {
         cita.setTelefono(form.getTelefono());
         cita.setFecha(form.getFecha());
         cita.setHora(form.getHora());
-        citaService.guardar(cita);
+        try {
+            // el service revisa disponibilidad, asigna especialista si no hay preferencia y guarda
+            citaService.agendar(cita);
+        } catch (AgendaException e) {
+            redirect.addFlashAttribute("errores", List.of(e.getClave()));
+            return "redirect:/salon/agendar/fecha";
+        }
 
         status.setComplete();
         redirect.addFlashAttribute("citaOk", true);
@@ -172,11 +179,12 @@ public class AgendarCitaController {
         if (form.getHora() == null || !citaService.getHorasInicio(servicio).contains(form.getHora())) {
             errores.add("agenda.error.hora");
         }
-        // con "sin preferencia" (especialistaId nulo) no se revisa la disponibilidad
-        if (errores.isEmpty() && form.getEspecialistaId() != null
-                && citaService.especialistaOcupado(form.getEspecialistaId(), form.getFecha(),
-                        form.getHora(), servicio.getDuracionMinutos())) {
-            errores.add("agenda.error.ocupado");
+        if (errores.isEmpty() && citaService.esHoraPasada(form.getFecha(), form.getHora())) {
+            errores.add("agenda.error.horaPasada");
+        }
+        if (errores.isEmpty() && !citaService.hayDisponibilidad(servicio, form.getEspecialistaId(),
+                form.getFecha(), form.getHora())) {
+            errores.add(form.getEspecialistaId() == null ? "agenda.error.sinEspecialistaLibre" : "agenda.error.ocupado");
         }
         return errores;
     }
