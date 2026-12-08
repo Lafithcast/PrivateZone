@@ -20,6 +20,16 @@ Si no hay SMTP configurado, **el enlace se imprime en la consola** de NetBeans y
 Las imágenes de promociones y de la galería del Salón se suben al servidor y este las guarda en un bucket público de Supabase Storage (por defecto `privatezone`). Agregá en `src/main/resources/application-local.properties` (no se sube al repositorio) las propiedades `supabase.url`, `supabase.bucket` y `supabase.secret-key` (ver el `.example`). La llave secreta solo la usa el servidor: nunca va al navegador ni a los logs.
 Si no están configuradas la aplicación arranca igual, pero los formularios avisan que el almacenamiento de imágenes no está configurado. Si ya tenías la base, corré los cambios de `database/private_zone.sql` marcados como `PARTE 2 · GALERÍA Y PROMOCIONES`.
 
+### Asistente virtual del Salón (Gemini, opcional)
+
+El chat flotante de las páginas públicas del Salón usa un modelo de Google Gemini. Para activarlo:
+
+1. Entrá a <https://aistudio.google.com/apikey> con una cuenta de Google y creá una API key (el plan gratuito alcanza para pruebas).
+2. Agregá en `src/main/resources/application-local.properties` (no se sube al repositorio) la propiedad `gemini.api-key` y, si querés, `gemini.model` y `gemini.timeout-segundos` (ver el `.example`).
+3. Reiniciá la aplicación.
+
+La llave solo la usa el servidor (viaja en el encabezado `x-goog-api-key`): nunca llega al navegador ni a los logs. Sin llave la aplicación arranca igual y el chat avisa que el asistente no está disponible.
+
 ## Usuarios de prueba
 
 Contraseña de todos: `PrivateZone#2026`

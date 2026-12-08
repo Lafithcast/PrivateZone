@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ========== ASISTENTE VIRTUAL DEL SALÓN (chat flotante de las páginas públicas del Salón) ========== -->
+<th:block th:fragment="widget" th:with="asistenteActivo=${@asistenteIaService.estaDisponible()}">
+    <div class="pz-asist" id="pzAsistente"
+         th:data-url="@{/salon/asistente/mensaje}" th:data-url-token="@{/salon/asistente/token}"
+         th:data-texto-error="#{asistente.error.generico}" th:data-texto-escribiendo="#{asistente.escribiendo}">
+
+        <button type="button" class="pz-asist-boton" id="pzAsistBoton" aria-expanded="false" aria-controls="pzAsistPanel"
+                th:aria-label="#{asistente.abrir}" th:title="#{asistente.abrir}">
+            <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+        </button>
+
+        <section class="pz-asist-panel" id="pzAsistPanel" role="dialog" hidden th:aria-label="#{asistente.titulo}">
+            <header class="pz-asist-cabecera">
+                <span class="pz-asist-titulo"><i class="bi bi-stars me-1" aria-hidden="true"></i><span th:text="#{asistente.titulo}">Asistente del Salón</span></span>
+                <button type="button" class="btn-close btn-close-white" id="pzAsistCerrar" th:aria-label="#{asistente.cerrar}"></button>
+            </header>
+
+            <div class="pz-asist-mensajes" id="pzAsistMensajes" role="log" aria-live="polite">
+                <div class="pz-asist-msg pz-asist-bot" th:text="#{asistente.saludo}">¡Hola! Soy el asistente del Salón.</div>
+                <div class="pz-asist-sugerencias" id="pzAsistSugerencias" th:if="${asistenteActivo}">
+                    <button type="button" class="pz-asist-sugerencia" th:text="#{asistente.sugerencia.servicios}">¿Qué servicios ofrecen?</button>
+                    <button type="button" class="pz-asist-sugerencia" th:text="#{asistente.sugerencia.promociones}">¿Hay promociones?</button>
+                    <button type="button" class="pz-asist-sugerencia" th:text="#{asistente.sugerencia.agendar}">Quiero agendar una cita</button>
+                </div>
+                <div class="pz-asist-aviso" th:unless="${asistenteActivo}" th:text="#{asistente.aviso.noDisponible}">El asistente no está disponible por ahora.</div>
+            </div>
+
+            <form class="pz-asist-form" id="pzAsistForm" autocomplete="off">
+                <input type="text" class="form-control" id="pzAsistEntrada" maxlength="500" required
+                       th:placeholder="#{asistente.placeholder}" th:aria-label="#{asistente.placeholder}"
+                       th:disabled="${!asistenteActivo}">
+                <button type="submit" class="btn pz-btn-dark" id="pzAsistEnviar" th:aria-label="#{asistente.enviar}"
+                        th:disabled="${!asistenteActivo}">
+                    <i class="bi bi-send-fill" aria-hidden="true"></i>
+                </button>
+            </form>
+        </section>
+    </div>
+    <script th:src="@{/js/asistente.js}" defer></script>
+</th:block>
+
+</body>
+</html>

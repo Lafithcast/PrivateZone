@@ -176,3 +176,26 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 .pz-galeria-img { display: block; width: 100%; height: 14rem; object-fit: cover; background: var(--pz-beige); }
 .pz-galeria-pie { display: block; padding: .75rem 1rem; }
 .pz-galeria-grande { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 1rem; }
+
+/* ===== PARTE 2 · ASISTENTE IA ===== */
+.pz-asist { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1050; }
+.pz-asist-boton { width: 3.5rem; height: 3.5rem; border: 0; border-radius: 50%; background: var(--pz-dark); color: #fff; font-size: 1.4rem;
+    display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.pz-asist-boton:hover { background: var(--pz-gold); }
+.pz-asist-panel { position: absolute; right: 0; bottom: 4.5rem; width: min(22rem, calc(100vw - 2.5rem)); height: min(32rem, calc(100vh - 8rem));
+    display: flex; flex-direction: column; background: #fff; border: 1px solid var(--pz-line); border-radius: 1.25rem; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.pz-asist-panel[hidden] { display: none; }
+.pz-asist-cabecera { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--pz-dark); color: #fff; }
+.pz-asist-titulo { font-weight: 600; font-size: .95rem; }
+.pz-asist-mensajes { flex: 1 1 auto; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .5rem; background: var(--pz-beige); }
+.pz-asist-msg { max-width: 85%; padding: .5rem .8rem; border-radius: 1rem; font-size: .88rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pz-asist-bot { align-self: flex-start; background: #fff; border: 1px solid var(--pz-line); }
+.pz-asist-yo { align-self: flex-end; background: var(--pz-dark); color: #fff; }
+.pz-asist-escribiendo { color: var(--pz-muted); font-style: italic; }
+.pz-asist-error { background: #f6dcdc; color: #a13d3d; border-color: #e8bcbc; }
+.pz-asist-aviso { font-size: .85rem; color: var(--pz-muted); text-align: center; padding: .5rem; }
+.pz-asist-sugerencias { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pz-asist-sugerencia { border: 1px solid var(--pz-gold); background: #fff; color: var(--pz-dark); border-radius: 50rem; padding: .3rem .8rem; font-size: .8rem; }
+.pz-asist-sugerencia:hover { background: var(--pz-gold); color: #fff; }
+.pz-asist-form { display: flex; gap: .5rem; padding: .65rem; border-top: 1px solid var(--pz-line); background: #fff; }

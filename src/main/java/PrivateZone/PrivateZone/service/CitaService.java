@@ -37,4 +37,12 @@ public interface CitaService {
 
     // true si la fecha cae en un día de atención
     boolean esDiaLaboral(LocalDate fecha);
+
+    // horas de inicio libres de un día con las mismas reglas del agendado (sin preferencia de especialista); vacío si el día no es laboral o ya pasó
+    List<LocalTime> getHorasLibres(Servicio servicio, LocalDate fecha);
+
+    // hora de apertura y de cierre de la atención
+    LocalTime getHoraApertura();
+
+    LocalTime getHoraCierre();
 }

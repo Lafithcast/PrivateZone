@@ -140,4 +140,29 @@ public class CitaServiceImpl implements CitaService {
     public boolean esDiaLaboral(LocalDate fecha) {
         return fecha.getDayOfWeek() != DIA_NO_LABORAL;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LocalTime> getHorasLibres(Servicio servicio, LocalDate fecha) {
+        List<LocalTime> libres = new ArrayList<>();
+        if (fecha.isBefore(LocalDate.now()) || !esDiaLaboral(fecha)) {
+            return libres;
+        }
+        for (LocalTime hora : getHorasInicio(servicio)) {
+            if (!esHoraPasada(fecha, hora) && hayDisponibilidad(servicio, null, fecha, hora)) {
+                libres.add(hora);
+            }
+        }
+        return libres;
+    }
+
+    @Override
+    public LocalTime getHoraApertura() {
+        return LocalTime.of(APERTURA_MINUTOS / 60, APERTURA_MINUTOS % 60);
+    }
+
+    @Override
+    public LocalTime getHoraCierre() {
+        return LocalTime.of(CIERRE_MINUTOS / 60, CIERRE_MINUTOS % 60);
+    }
 }
