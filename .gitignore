@@ -34,3 +34,5 @@ build/
 
 # Credenciales locales (no subir al repositorio)
 application-local.properties
+
+.DS_Store
