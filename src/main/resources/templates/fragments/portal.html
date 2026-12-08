@@ -12,7 +12,9 @@
                         data-bs-target="#portalMenu" aria-controls="portalMenu" th:aria-label="#{portal.menu.abrir}">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <a class="navbar-brand d-flex align-items-center gap-2 m-0" th:href="@{/portal/productos}">
+                <!-- el logo lleva a la pantalla de inicio del rol (resumen, pedidos o agenda) -->
+                <a class="navbar-brand d-flex align-items-center gap-2 m-0"
+                   th:with="inicio=${inicioPortal ?: '/portal/resumen'}" th:href="@{${inicio}}">
                     <i class="bi bi-flower1 pz-logo"></i>
                     <span class="pz-brand" th:text="#{brand.name}">Private zone</span>
                 </a>
@@ -25,6 +27,7 @@
 </header>
 
 <!-- ========== MENÚ LATERAL DEL PORTAL (parámetro: ítem activo) ========== -->
+<!-- Solo muestra las opciones que permite el rol (modelo: permisos, veServicios, vePedidos). -->
 <div th:fragment="menu(activo)" class="pz-portal-menu-col">
     <aside class="offcanvas-lg offcanvas-start pz-portal-menu" tabindex="-1" id="portalMenu" aria-labelledby="portalMenuTitulo">
         <div class="offcanvas-header d-lg-none">
@@ -33,37 +36,63 @@
                     th:aria-label="#{portal.menu.cerrar}"></button>
         </div>
         <div class="offcanvas-body">
-            <nav class="nav flex-column w-100 gap-1">
-                <a class="pz-portal-item" th:href="@{/portal/resumen}"
-                   th:classappend="${activo == 'resumen'} ? 'pz-portal-active'"
-                   th:attr="aria-current=${activo == 'resumen'} ? 'page'">
-                    <i class="bi bi-speedometer2"></i><span th:text="#{portal.menu.resumen}">Resumen del día</span>
-                </a>
-
-                <div class="pz-portal-group">
-                    <i class="bi bi-cup-hot"></i><span th:text="#{portal.menu.menuServicios}">Menú y servicios</span>
+            <div class="w-100">
+                <!-- nombre y rol de quien inició sesión -->
+                <div class="pz-portal-user" th:if="${usuarioNombre != null}">
+                    <div class="pz-avatar flex-shrink-0" th:text="${usuarioIniciales}">LP</div>
+                    <div class="d-flex flex-column lh-sm overflow-hidden">
+                        <strong class="text-truncate" th:text="${usuarioNombre}">Laura Pérez</strong>
+                        <small th:text="#{|rol.${usuarioRolCodigo}|}">Administrador</small>
+                    </div>
                 </div>
-                <a class="pz-portal-item pz-portal-sub" th:href="@{/portal/productos}"
-                   th:classappend="${activo == 'productos'} ? 'pz-portal-active'"
-                   th:attr="aria-current=${activo == 'productos'} ? 'page'">
-                    <span th:text="#{portal.menu.productos}">Productos</span>
-                </a>
-                <a class="pz-portal-item pz-portal-sub" th:href="@{/portal/servicios}"
-                   th:classappend="${activo == 'servicios'} ? 'pz-portal-active'"
-                   th:attr="aria-current=${activo == 'servicios'} ? 'page'">
-                    <span th:text="#{portal.menu.servicios}">Servicios</span>
-                </a>
 
-                <!-- Promociones: lo habilita el integrante D -->
-                <a class="pz-portal-item pz-portal-disabled" aria-disabled="true" th:title="#{portal.menu.proximamente}">
-                    <i class="bi bi-megaphone"></i><span th:text="#{portal.menu.promociones}">Promociones</span>
-                </a>
-                <a class="pz-portal-item" th:href="@{/portal/colaboradores}"
-                   th:classappend="${activo == 'colaboradores'} ? 'pz-portal-active'"
-                   th:attr="aria-current=${activo == 'colaboradores'} ? 'page'">
-                    <i class="bi bi-people"></i><span th:text="#{portal.menu.colaboradores}">Colaboradores</span>
-                </a>
-            </nav>
+                <nav class="nav flex-column w-100 gap-1">
+                    <a class="pz-portal-item" th:if="${permisos?.contains('REPORTES')}" th:href="@{/portal/resumen}"
+                       th:classappend="${activo == 'resumen'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'resumen'} ? 'page'">
+                        <i class="bi bi-speedometer2"></i><span th:text="#{portal.menu.resumen}">Resumen del día</span>
+                    </a>
+                    <a class="pz-portal-item" th:if="${permisos?.contains('AGENDA')}" th:href="@{/portal/agenda}"
+                       th:classappend="${activo == 'agenda'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'agenda'} ? 'page'">
+                        <i class="bi bi-calendar-check"></i><span th:text="#{portal.menu.agenda}">Agenda de citas</span>
+                    </a>
+                    <a class="pz-portal-item" th:if="${vePedidos}" th:href="@{/portal/pedidos}"
+                       th:classappend="${activo == 'pedidos'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'pedidos'} ? 'page'">
+                        <i class="bi bi-bag-check"></i><span th:text="#{portal.menu.pedidos}">Pedidos y reservas</span>
+                    </a>
+                    <div class="pz-portal-group" th:if="${permisos?.contains('MENU')}">
+                        <i class="bi bi-cup-hot"></i><span th:text="#{portal.menu.menuServicios}">Menú y servicios</span>
+                    </div>
+                    <a class="pz-portal-item pz-portal-sub" th:if="${permisos?.contains('MENU')}" th:href="@{/portal/productos}"
+                       th:classappend="${activo == 'productos'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'productos'} ? 'page'">
+                        <span th:text="#{portal.menu.productos}">Productos</span>
+                    </a>
+                    <a class="pz-portal-item pz-portal-sub" th:if="${veServicios}" th:href="@{/portal/servicios}"
+                       th:classappend="${activo == 'servicios'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'servicios'} ? 'page'">
+                        <span th:text="#{portal.menu.servicios}">Servicios</span>
+                    </a>
+                    <a class="pz-portal-item" th:if="${permisos?.contains('PROMOS')}" th:href="@{/portal/promociones}"
+                       th:classappend="${activo == 'promociones'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'promociones'} ? 'page'">
+                        <i class="bi bi-megaphone"></i><span th:text="#{portal.menu.promociones}">Promociones</span>
+                    </a>
+                    <a class="pz-portal-item" th:if="${permisos?.contains('PERSONAL')}" th:href="@{/portal/colaboradores}"
+                       th:classappend="${activo == 'colaboradores'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'colaboradores'} ? 'page'">
+                        <i class="bi bi-people"></i><span th:text="#{portal.menu.colaboradores}">Colaboradores</span>
+                    </a>
+                    <!-- cerrar sesión: tiene que ser POST (con el token CSRF que agrega th:action) -->
+                    <form th:action="@{/logout}" method="post" class="m-0 mt-3">
+                        <button type="submit" class="pz-portal-item">
+                            <i class="bi bi-box-arrow-right"></i><span th:text="#{portal.menu.salir}">Cerrar sesión</span>
+                        </button>
+                    </form>
+                </nav>
+            </div>
         </div>
     </aside>
 </div>

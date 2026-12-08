@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.portal.proximamente})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu(${portalSeccion})}"></div>
+    <main class="pz-portal-content">
+        <div class="pz-card p-4 p-lg-5 text-center">
+            <i class="bi bi-hourglass-split fs-1 pz-gold"></i>
+            <h1 class="pz-h2 mt-2" th:text="#{|portal.menu.${portalSeccion}|}">Pantalla</h1>
+            <p class="pz-text mb-0" th:text="#{portal.proximamente.desc}">Esta pantalla estará disponible muy pronto.</p>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

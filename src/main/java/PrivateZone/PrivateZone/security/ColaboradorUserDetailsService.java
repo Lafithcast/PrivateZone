@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package PrivateZone.PrivateZone.security;
-
-/**
- *
- * @author home
- */
 
 import PrivateZone.PrivateZone.domain.Colaborador;
 import PrivateZone.PrivateZone.repository.ColaboradorRepository;
@@ -25,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ColaboradorUserDetailsService implements UserDetailsService {
 
-    /** Prefijo de Spring Security para roles: el rol "Administrador" queda como ROLE_Administrador. */
+    /** Prefijo de Spring Security para roles: el rol con código ADMIN queda como ROLE_ADMIN. */
     public static final String PREFIJO_ROL = "ROLE_";
 
     private final ColaboradorRepository colaboradorRepository;
@@ -44,7 +35,7 @@ public class ColaboradorUserDetailsService implements UserDetailsService {
 
         return User.withUsername(c.getCorreo())
                 .password(c.getPassword())
-                .authorities(PREFIJO_ROL + c.getRol().getNombre())
+                .authorities(PREFIJO_ROL + c.getRol().getCodigo())
                 .disabled(!"ACTIVO".equals(c.getEstado()))   // un colaborador INACTIVO no puede entrar
                 .build();
     }
