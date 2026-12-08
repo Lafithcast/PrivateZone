@@ -17,4 +17,8 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     // todas las citas de una fecha en orden de hora, con servicio y especialista cargados (Resumen del día)
     @EntityGraph(attributePaths = {"servicio", "especialista"})
     List<Cita> findByFechaOrderByHoraAsc(LocalDate fecha);
+
+    // citas de una fecha de un especialista en orden de hora, con servicio y especialista cargados (Agenda de citas)
+    @EntityGraph(attributePaths = {"servicio", "especialista"})
+    List<Cita> findByFechaAndEspecialistaIdOrderByHoraAsc(LocalDate fecha, Long especialistaId);
 }

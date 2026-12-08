@@ -145,3 +145,6 @@ body {
 .pz-res-completada { background: var(--pz-beige); color: var(--pz-gold-dark); }
 .pz-res-cancelada { background: #f6dcdc; color: #a13d3d; }
 .pz-res-otro { background: var(--pz-beige); color: var(--pz-muted); }
+
+/* ===== PARTE 2 · AGENDA ===== */
+.pz-agenda-acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
