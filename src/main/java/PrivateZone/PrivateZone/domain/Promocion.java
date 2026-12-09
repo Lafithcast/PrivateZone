@@ -29,6 +29,9 @@ public class Promocion {
     @Column(length = 40)
     private String icono = "bi-stars"; // clase de Bootstrap Icons
 
+    @Column(nullable = false, length = 10)
+    private String area = "SALON";    // CAFE o SALON: a donde lleva "Reservar ahora" y qué foto de respaldo usa
+
     private boolean activa = true;
 
     private Integer orden = 0;
@@ -75,6 +78,8 @@ public class Promocion {
     public void setPrecioAnterior(Integer precioAnterior) { this.precioAnterior = precioAnterior; }
     public String getIcono() { return icono; }
     public void setIcono(String icono) { this.icono = icono; }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
     public boolean isActiva() { return activa; }
     public void setActiva(boolean activa) { this.activa = activa; }
     public Integer getOrden() { return orden; }

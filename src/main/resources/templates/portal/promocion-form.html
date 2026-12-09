@@ -8,6 +8,8 @@
     <main class="pz-portal-content">
         <h1 class="pz-h2 mb-4" th:text="${edicion} ? #{promoPortal.form.editar} : #{promoPortal.form.nueva}">Nueva promoción</h1>
 
+        <div class="row g-4">
+        <div class="col-xl-8">
         <div class="pz-card p-4 p-lg-5">
             <div class="alert alert-warning" th:unless="${almacenamientoConfigurado}" th:text="#{imagen.aviso.noConfigurado}">El almacenamiento de imágenes no está configurado.</div>
             <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
@@ -58,7 +60,14 @@
                     <label class="form-label" for="fechaFin" th:text="#{promoPortal.form.fechaFin}">Termina</label>
                     <input class="form-control" type="date" th:field="*{fechaFin}">
                 </div>
-                <div class="col-md-6 d-flex align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="area" th:text="#{promoPortal.form.area}">Área</label>
+                    <select class="form-select" th:field="*{area}" required>
+                        <option value="CAFE" th:text="#{promoPortal.form.area.CAFE}">Café</option>
+                        <option value="SALON" th:text="#{promoPortal.form.area.SALON}">Salón</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" th:field="*{activa}">
                         <label class="form-check-label" for="activa1" th:text="#{promoPortal.form.activa}">Activa</label>
@@ -82,6 +91,36 @@
                 </div>
             </form>
         </div>
+        </div>
+
+        <!-- vista previa con el mismo diseño del carrusel; se actualiza mientras se escribe -->
+        <div class="col-xl-4">
+            <div class="pz-vista-previa" id="vistaPrevia"
+                 th:attr="data-vacio-etiqueta=#{promoPortal.form.etiqueta},data-vacio-titulo=#{promoPortal.form.titulo}">
+                <h2 class="h6 mb-1" th:text="#{promoPortal.vista.titulo}">Vista previa</h2>
+                <p class="form-text mt-0 mb-2" th:text="#{promoPortal.vista.ayuda}">Así se verá en el carrusel de la página de inicio.</p>
+                <div class="pz-promo text-start">
+                    <div class="pz-promo-texto p-4 d-flex flex-column justify-content-center">
+                        <span class="pz-promo-tag mb-3"><i class="bi bi-stars me-1"></i><span id="vistaEtiqueta"></span></span>
+                        <h3 class="pz-promo-titulo" id="vistaTitulo"></h3>
+                        <p class="pz-promo-desc" id="vistaDescripcion"></p>
+                        <p class="mb-0">
+                            <span class="pz-promo-precio">₡<span id="vistaPrecio">0</span></span>
+                            <small class="pz-promo-antes ms-2" id="vistaAntesCaja" hidden>
+                                <span th:text="#{promo.antes}">antes</span> ₡<span id="vistaAntes"></span>
+                            </small>
+                        </p>
+                    </div>
+                    <div class="pz-promo-visual pz-vista-visual position-relative overflow-hidden d-flex flex-column align-items-center justify-content-center text-white">
+                        <img id="vistaImagen" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" alt=""
+                             th:src="${form.imagenUrl}" th:hidden="${form.imagenUrl == null}">
+                        <i class="bi fs-1 mb-2" id="vistaIcono" th:classappend="${form.icono}"></i>
+                        <small class="pz-eyebrow text-white" id="vistaEtiqueta2"></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
     </main>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
@@ -94,6 +133,54 @@
             if (muyGrande) { campo.reportValidity(); }
         });
     });
+</script>
+<script>
+    // vista previa en vivo: el texto se inserta siempre con textContent, nunca con innerHTML
+    (function () {
+        var vista = document.getElementById('vistaPrevia');
+        var imagenVista = document.getElementById('vistaImagen');
+        var imagenOriginal = imagenVista.getAttribute('src');
+        var urlLocal = null;
+
+        function valor(id) { return document.getElementById(id).value; }
+        function conPuntos(numero) { return String(numero).replace(/B(?=(d{3})+(?!d))/g, '.'); }
+
+        function actualizar() {
+            var etiqueta = valor('etiqueta').trim().toUpperCase() || vista.getAttribute('data-vacio-etiqueta').toUpperCase();
+            document.getElementById('vistaEtiqueta').textContent = etiqueta;
+            document.getElementById('vistaEtiqueta2').textContent = etiqueta;
+            document.getElementById('vistaTitulo').textContent = valor('titulo').trim() || vista.getAttribute('data-vacio-titulo');
+            document.getElementById('vistaDescripcion').textContent = valor('descripcion').trim();
+            document.getElementById('vistaPrecio').textContent = valor('precio') ? conPuntos(valor('precio')) : '0';
+            var antes = valor('precioAnterior');
+            document.getElementById('vistaAntesCaja').hidden = !antes;
+            document.getElementById('vistaAntes').textContent = antes ? conPuntos(antes) : '';
+            document.getElementById('vistaIcono').className = 'bi fs-1 mb-2 ' + valor('icono');
+        }
+
+        // la imagen elegida se muestra con una URL local; si se quita, vuelve la imagen actual (o ninguna)
+        function actualizarImagen() {
+            var campo = document.getElementById('imagen');
+            if (urlLocal) { URL.revokeObjectURL(urlLocal); urlLocal = null; }
+            if (campo.files.length) {
+                urlLocal = URL.createObjectURL(campo.files[0]);
+                imagenVista.src = urlLocal;
+                imagenVista.hidden = false;
+            } else if (imagenOriginal) {
+                imagenVista.src = imagenOriginal;
+                imagenVista.hidden = false;
+            } else {
+                imagenVista.removeAttribute('src');
+                imagenVista.hidden = true;
+            }
+        }
+
+        ['etiqueta', 'titulo', 'descripcion', 'precio', 'precioAnterior', 'icono'].forEach(function (id) {
+            document.getElementById(id).addEventListener('input', actualizar);
+        });
+        document.getElementById('imagen').addEventListener('change', actualizarImagen);
+        actualizar();
+    })();
 </script>
 </body>
 </html>

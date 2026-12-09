@@ -14,6 +14,7 @@ public class PromocionForm {
     private Integer precio;
     private Integer precioAnterior;
     private String icono = "bi-stars";
+    private String area = "SALON";
     private boolean activa = true;
     private Integer orden = 0;
 

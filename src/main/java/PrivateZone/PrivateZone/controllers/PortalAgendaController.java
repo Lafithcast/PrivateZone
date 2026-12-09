@@ -46,7 +46,7 @@ public class PortalAgendaController {
             redirect.addFlashAttribute("mensajeError", e.getClave());
         }
         if (fecha != null) {
-            redirect.addAttribute("fecha", fecha);
+            redirect.addAttribute("fecha", fecha.toString()); // ISO (yyyy-MM-dd), no el formato corto del idioma
         }
         return "redirect:/portal/agenda";
     }

@@ -28,13 +28,12 @@
                                         ₡<span th:text="${#numbers.formatInteger(p.precioAnterior,1,'POINT')}">0</span>
                                     </small>
                                 </p>
-                                <div><a href="#salon" class="btn pz-btn-gold"><span th:text="#{promo.reservar}">Reservar ahora</span> <i class="bi bi-arrow-right ms-1"></i></a></div>
+                                <div><a th:href="${p.area == 'CAFE'} ? @{/cafe} : @{/salon/agendar}" class="btn pz-btn-gold"><span th:text="#{promo.reservar}">Reservar ahora</span> <i class="bi bi-arrow-right ms-1"></i></a></div>
                             </div>
                             <div class="col-md-6 pz-promo-visual position-relative overflow-hidden d-flex flex-column align-items-center justify-content-center text-white">
-                                <!-- Fotos de Pexels por posición del slide; si no cargan, se ve el ícono de siempre -->
-                                <img th:if="${p.imagenUrl == null and st.index == 0}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="https://images.pexels.com/photos/36530580/pexels-photo-36530580.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" th:alt="${p.titulo}" onerror="this.remove()">
-                                <img th:if="${p.imagenUrl == null and st.index == 1}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="https://images.pexels.com/photos/34046778/pexels-photo-34046778.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" th:alt="${p.titulo}" loading="lazy" onerror="this.remove()">
-                                <img th:if="${p.imagenUrl == null and st.index == 2}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="https://images.pexels.com/photos/37229301/pexels-photo-37229301.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" th:alt="${p.titulo}" loading="lazy" onerror="this.remove()">
+                                <!-- foto de respaldo de Pexels según el área (solo si la promoción no tiene imagen); si no carga, se ve el ícono de siempre -->
+                                <img th:if="${p.imagenUrl == null and p.area == 'CAFE'}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="https://images.pexels.com/photos/34046778/pexels-photo-34046778.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" th:alt="${p.titulo}" loading="lazy" onerror="this.remove()">
+                                <img th:if="${p.imagenUrl == null and p.area != 'CAFE'}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="https://images.pexels.com/photos/37229301/pexels-photo-37229301.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" th:alt="${p.titulo}" loading="lazy" onerror="this.remove()">
                                 <!-- imagen propia de la promoción (Supabase); altura fija con object-fit cover -->
                                 <img th:if="${p.imagenUrl != null}" class="pz-promo-imagen position-absolute top-0 start-0 w-100 h-100 object-fit-cover" th:src="${p.imagenUrl}" th:alt="${p.titulo}" loading="lazy">
                                 <i class="bi fs-1 mb-2" th:classappend="${p.icono}"></i>

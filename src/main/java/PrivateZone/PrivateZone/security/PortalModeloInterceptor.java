@@ -46,6 +46,7 @@ public class PortalModeloInterceptor implements HandlerInterceptor {
         modelAndView.addObject("permisos", Permisos.nombresDe(codigo));
         modelAndView.addObject("veServicios", Permisos.puedeVerServicios(codigo));
         modelAndView.addObject("vePedidos", Permisos.puedeVerPedidos(codigo));
+        modelAndView.addObject("veContenido", AccesoContenido.puedeGestionar(auth)); // galería y reseñas
         modelAndView.addObject("inicioPortal", Permisos.inicio(codigo));
         modelAndView.addObject("portalSeccion", seccion(request));
     }
