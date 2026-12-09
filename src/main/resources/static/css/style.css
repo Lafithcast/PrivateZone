@@ -215,3 +215,10 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 /* ===== REVISION FINAL ===== */
 .pz-vista-previa { position: sticky; top: 5rem; }
 .pz-vista-visual { min-height: 180px; }
+
+/* ===== PULIDO FINAL ===== */
+/* barra del Café en celular: los enlaces pasan a varias líneas en vez de cortarse */
+@media (max-width: 575.98px) {
+    .pz-areabar-nav { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+    .pz-areabar-nombre { flex: 0 0 100%; margin-right: 0; }
+}

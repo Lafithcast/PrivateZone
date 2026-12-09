@@ -30,25 +30,38 @@ public class GeminiModeloIaClient implements ModeloIaClient {
     private static final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final int TIMEOUT_POR_DEFECTO = 20;
     private static final int MAX_MOTIVO = 500;
+    private static final int MAX_REINTENTOS = 2;
 
     private final RestClient restClient;
     private final ObjectMapper mapper;
     private final String llave;
     private final String modelo;
+    private final String modeloRespaldo;
+    private final long reintentoMs;
 
     @Autowired
     public GeminiModeloIaClient(ObjectMapper mapper, @Value("${gemini.api-key:}") String llave,
-            @Value("${gemini.model:gemini-flash-latest}") String modelo,
-            @Value("${gemini.timeout-segundos:20}") int timeoutSegundos) {
-        this(RestClient.builder().requestFactory(fabrica(timeoutSegundos)), mapper, llave, modelo);
+            @Value("${gemini.model:gemini-3.5-flash-lite}") String modelo,
+            @Value("${gemini.timeout-segundos:20}") int timeoutSegundos,
+            @Value("${gemini.model-respaldo:gemini-flash-latest}") String modeloRespaldo,
+            @Value("${gemini.reintento-ms:1000}") long reintentoMs) {
+        this(RestClient.builder().requestFactory(fabrica(timeoutSegundos)), mapper, llave, modelo, modeloRespaldo, reintentoMs);
     }
 
-    // para las pruebas: permite enlazar un servidor simulado al constructor del cliente
-    GeminiModeloIaClient(RestClient.Builder constructor, ObjectMapper mapper, String llave, String modelo) {
+    // para las pruebas: permite enlazar un servidor simulado y poner la espera entre reintentos en 0
+    GeminiModeloIaClient(RestClient.Builder constructor, ObjectMapper mapper, String llave, String modelo,
+            String modeloRespaldo, long reintentoMs) {
         this.restClient = constructor.build();
         this.mapper = mapper;
         this.llave = llave == null ? "" : llave.trim();
-        this.modelo = modelo == null || modelo.isBlank() ? "gemini-flash-latest" : modelo.trim();
+        this.modelo = modelo == null || modelo.isBlank() ? "gemini-3.5-flash-lite" : modelo.trim();
+        this.modeloRespaldo = modeloRespaldo == null ? "" : modeloRespaldo.trim();
+        this.reintentoMs = Math.max(reintentoMs, 0);
+    }
+
+    // para las pruebas sin respaldo y sin espera entre reintentos
+    GeminiModeloIaClient(RestClient.Builder constructor, ObjectMapper mapper, String llave, String modelo) {
+        this(constructor, mapper, llave, modelo, "", 0);
     }
 
     private static JdkClientHttpRequestFactory fabrica(int timeoutSegundos) {
@@ -79,31 +92,90 @@ public class GeminiModeloIaClient implements ModeloIaClient {
             cuerpo.putArray("tools").addObject().set("function_declarations", herramientas);
         }
 
-        String respuesta;
-        try {
-            // la llave viaja solo en el encabezado, nunca en la URL
-            respuesta = restClient.post()
-                    .uri(BASE_URL + "{modelo}:generateContent", modelo)
-                    .header("x-goog-api-key", llave)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(mapper.writeValueAsString(cuerpo))
-                    .retrieve()
-                    .body(String.class);
-        } catch (RestClientResponseException e) {
-            // solo el código HTTP: nunca la llave ni el cuerpo del pedido o de la respuesta
-            int codigo = e.getStatusCode().value();
-            String motivo = motivoDelError(e);
-            if (motivo.isEmpty()) {
-                LOG.warn("Gemini respondió con el código {}", codigo);
-            } else {
-                LOG.warn("Gemini respondió con el código {}: {}", codigo, motivo);
+        String pedido = mapper.writeValueAsString(cuerpo);
+
+        // modelo principal: ante un error 5xx se reintenta hasta 2 veces, esperando el doble cada vez
+        String respuesta = null;
+        int codigo = 0;
+        long espera = reintentoMs;
+        for (int intento = 0; intento <= MAX_REINTENTOS; intento++) {
+            try {
+                respuesta = llamar(modelo, pedido);
+                codigo = 0;
+                break;
+            } catch (RestClientResponseException e) {
+                codigo = registrar(e, modelo);
+                if (codigo < 500 || intento == MAX_REINTENTOS) {
+                    break;
+                }
+                if (!esperar(espera)) {
+                    throw errorDeEstado(codigo);
+                }
+                espera = espera * 2;
+            } catch (RestClientException e) {
+                LOG.warn("No se pudo conectar con Gemini ({})", e.getClass().getSimpleName());
+                throw new AsistenteException("asistente.error.tiempo", 503);
             }
-            throw errorDeEstado(codigo);
-        } catch (RestClientException e) {
-            LOG.warn("No se pudo conectar con Gemini ({})", e.getClass().getSimpleName());
-            throw new AsistenteException("asistente.error.tiempo", 503);
+        }
+
+        // modelo de respaldo: una sola llamada, sin reintentos
+        if (codigo != 0) {
+            if (!usaRespaldo(codigo)) {
+                throw errorDeEstado(codigo);
+            }
+            try {
+                respuesta = llamar(modeloRespaldo, pedido);
+            } catch (RestClientResponseException e) {
+                throw errorDeEstado(registrar(e, modeloRespaldo));
+            } catch (RestClientException e) {
+                LOG.warn("No se pudo conectar con Gemini ({})", e.getClass().getSimpleName());
+                throw new AsistenteException("asistente.error.tiempo", 503);
+            }
         }
         return turnoDelModelo(respuesta);
+    }
+
+    // una llamada a generateContent con el modelo indicado; la llave viaja solo en el encabezado, nunca en la URL
+    private String llamar(String nombreModelo, String pedido) {
+        return restClient.post()
+                .uri(BASE_URL + "{modelo}:generateContent", nombreModelo)
+                .header("x-goog-api-key", llave)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(pedido)
+                .retrieve()
+                .body(String.class);
+    }
+
+    // solo el código HTTP, el modelo y el motivo que da Google: nunca la llave ni el cuerpo del pedido
+    private int registrar(RestClientResponseException e, String nombreModelo) {
+        int codigo = e.getStatusCode().value();
+        String motivo = motivoDelError(e);
+        if (motivo.isEmpty()) {
+            LOG.warn("Gemini ({}) respondió con el código {}", nombreModelo, codigo);
+        } else {
+            LOG.warn("Gemini ({}) respondió con el código {}: {}", nombreModelo, codigo, motivo);
+        }
+        return codigo;
+    }
+
+    // el respaldo solo se usa si hay otro modelo y el error es del servidor (5xx), de cuota (429) o de modelo inexistente (404)
+    private boolean usaRespaldo(int codigo) {
+        boolean sirve = codigo >= 500 || codigo == 429 || codigo == 404;
+        return sirve && !modeloRespaldo.isEmpty() && !modeloRespaldo.equals(modelo);
+    }
+
+    // espera antes de reintentar; si se interrumpe, se restaura la interrupción y se sale con el error
+    private boolean esperar(long milisegundos) {
+        if (milisegundos <= 0) {
+            return true;
+        }
+        try {
+            Thread.sleep(milisegundos);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     // error.status y error.message del cuerpo de error de Google, sin la llave y recortados; si algo falla devuelve vacío

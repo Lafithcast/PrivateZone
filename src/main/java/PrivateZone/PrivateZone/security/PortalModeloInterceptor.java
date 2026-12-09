@@ -24,6 +24,15 @@ public class PortalModeloInterceptor implements HandlerInterceptor {
         this.colaboradorRepository = colaboradorRepository;
     }
 
+    // las pantallas del portal no se guardan en la caché del navegador
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Expires", "0");
+        return true;
+    }
+
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
             ModelAndView modelAndView) {

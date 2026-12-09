@@ -3,6 +3,7 @@ package PrivateZone.PrivateZone.controllers;
 import PrivateZone.PrivateZone.service.AgendaPortalException;
 import PrivateZone.PrivateZone.service.AgendaPortalService;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -24,14 +25,23 @@ public class PortalAgendaController {
         this.agendaPortalService = agendaPortalService;
     }
 
+    // la fecha llega como texto: una fecha inválida muestra el día de hoy en vez de un error 400
     @GetMapping
-    public String ver(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+    public String ver(@RequestParam(required = false) String fecha,
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) Long especialistaId,
             Authentication autenticacion, Model model) {
+        LocalDate dia = null;
+        try {
+            if (fecha != null && !fecha.isBlank()) {
+                dia = LocalDate.parse(fecha.trim());
+            }
+        } catch (DateTimeParseException e) {
+            dia = null;
+        }
         // un filtro vacío del formulario equivale a no filtrar
         String estadoFiltro = estado == null || estado.isBlank() ? null : estado;
-        model.addAttribute("agenda", agendaPortalService.getAgenda(fecha, estadoFiltro, especialistaId, autenticacion));
+        model.addAttribute("agenda", agendaPortalService.getAgenda(dia, estadoFiltro, especialistaId, autenticacion));
         return "portal/agenda";
     }
 
