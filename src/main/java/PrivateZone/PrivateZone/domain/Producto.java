@@ -7,9 +7,12 @@ package PrivateZone.PrivateZone.domain;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 /**
  *
@@ -47,6 +50,15 @@ public class Producto implements Serializable {
     @ManyToOne(optional = false)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
+
+    // quién lo editó por última vez desde el portal y cuándo (columna "Última edición")
+    @ManyToOne
+    @JoinColumn(name = "actualizado_por")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Colaborador actualizadoPor;
+
+    private LocalDateTime actualizadoEn;
 
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Alergeno> alergenos = new ArrayList<>();

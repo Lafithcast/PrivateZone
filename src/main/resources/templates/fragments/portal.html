@@ -97,5 +97,21 @@
     </aside>
 </div>
 
+<!-- pestañas de "Menú y servicios": Café para quien tiene el permiso MENU, Salón solo para Admin y Supervisor -->
+<ul class="nav nav-tabs mb-4" th:fragment="menuTabs(activa)">
+    <li class="nav-item">
+        <a class="nav-link" th:classappend="${activa == 'cafe'} ? 'active'" th:href="@{/portal/productos}"
+           th:attr="aria-current=${activa == 'cafe'} ? 'page'">
+            <i class="bi bi-cup-hot me-1"></i><span th:text="#{menuPortal.tab.cafe}">Café</span>
+        </a>
+    </li>
+    <li class="nav-item" th:if="${veServicios}">
+        <a class="nav-link" th:classappend="${activa == 'salon'} ? 'active'" th:href="@{/portal/servicios}"
+           th:attr="aria-current=${activa == 'salon'} ? 'page'">
+            <i class="bi bi-scissors me-1"></i><span th:text="#{menuPortal.tab.salon}">Salón</span>
+        </a>
+    </li>
+</ul>
+
 </body>
 </html>
