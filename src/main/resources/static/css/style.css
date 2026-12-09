@@ -199,3 +199,9 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 .pz-asist-sugerencia { border: 1px solid var(--pz-gold); background: #fff; color: var(--pz-dark); border-radius: 50rem; padding: .3rem .8rem; font-size: .8rem; }
 .pz-asist-sugerencia:hover { background: var(--pz-gold); color: #fff; }
 .pz-asist-form { display: flex; gap: .5rem; padding: .65rem; border-top: 1px solid var(--pz-line); background: #fff; }
+
+/* ===== PARTE 3 · CAFÉ ===== */
+.pz-cantidad { width: 7.5rem; flex-wrap: nowrap; }
+.pz-cantidad input { -moz-appearance: textfield; }
+.pz-cantidad input::-webkit-outer-spin-button, .pz-cantidad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pz-menu-img { display: block; width: 100%; height: 11rem; object-fit: cover; border-radius: 1rem; margin-bottom: 1rem; background: var(--pz-beige); }

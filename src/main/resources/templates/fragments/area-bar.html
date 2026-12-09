@@ -12,6 +12,8 @@
            th:attr="aria-current=${activo == 'resumen'} ? 'page'" th:text="#{areabar.cafe.resumen}">Resumen</a>
         <a class="pz-areabar-link" th:href="@{/cafe/menu}" th:classappend="${activo == 'menu'} ? 'pz-areabar-active'"
            th:attr="aria-current=${activo == 'menu'} ? 'page'" th:text="#{areabar.cafe.menu}">Menú</a>
+        <a class="pz-areabar-link" th:href="@{/cafe/pedido}" th:classappend="${activo == 'pedido'} ? 'pz-areabar-active'"
+           th:attr="aria-current=${activo == 'pedido'} ? 'page'" th:text="#{areabar.cafe.pedido}">Pedir para llevar</a>
         <a class="pz-areabar-link" th:href="@{/cafe/reservar}" th:classappend="${activo == 'reservar'} ? 'pz-areabar-active'"
            th:attr="aria-current=${activo == 'reservar'} ? 'page'" th:text="#{areabar.cafe.reservar}">Reservar mesa</a>
     </nav>

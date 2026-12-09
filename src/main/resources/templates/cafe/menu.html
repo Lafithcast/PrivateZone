@@ -27,6 +27,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <div class="col-md-4" th:each="p : ${productos}"
                      th:if="${p.categoria.id == c.id}">
                     <div class="pz-cat h-100">
+                        <img th:if="${p.imagenUrl != null}" th:src="${p.imagenUrl}" th:alt="${p.nombre}"
+                             class="pz-menu-img" loading="lazy">
                         <h3 class="pz-h3" th:text="${p.nombre}">Producto</h3>
                         <p class="pz-cat-desc" th:text="${p.descripcion}">Descripción</p>
                         <p class="fw-semibold">₡<span
