@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{menuPortal.agregarProducto})}"></head>
+<body>
+<header th:replace="~{fragments/portal :: topbar}"></header>
+<div class="pz-portal-layout">
+    <div th:replace="~{fragments/portal :: menu('productos')}"></div>
+    <main class="pz-portal-content">
+        <h1 class="pz-h2 mb-3" th:text="#{menuPortal.agregarProducto}">Agregar producto</h1>
+        <ul th:replace="~{fragments/portal :: menuTabs('cafe')}"></ul>
+
+        <div class="pz-card p-4">
+            <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+            </div>
+
+            <form th:action="@{/portal/productos/nuevo}" th:object="${form}" method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre" th:text="#{menuPortal.form.nombre}">Nombre</label>
+                    <input class="form-control" type="text" th:field="*{nombre}" maxlength="80" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="categoriaId" th:text="#{portal.productos.categoria}">Categoría</label>
+                    <select class="form-select" th:field="*{categoriaId}" required>
+                        <option value="" th:text="#{menuPortal.form.elegir}">Elegí una categoría</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion" th:text="#{menuPortal.form.descripcion}">Descripción</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="2" maxlength="200"></textarea>
+                    <div class="form-text" th:text="#{menuPortal.form.descripcionAyuda}">Opcional. Máximo 200 caracteres.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="precio" th:text="#{portal.productos.precioColones}">Precio (₡)</label>
+                    <input class="form-control" type="number" th:field="*{precio}" min="1" max="1000000" step="1" required>
+                </div>
+                <div class="col-md-8 d-flex align-items-end gap-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{paraLlevar}">
+                        <label class="form-check-label" for="paraLlevar1" th:text="#{menuPortal.paraLlevar}">Para llevar</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{disponible}">
+                        <label class="form-check-label" for="disponible1" th:text="#{menuPortal.form.disponible}">Disponible desde ya</label>
+                    </div>
+                </div>
+                <div th:replace="~{portal/servicio-form :: campoImagen}"></div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn pz-btn-dark" th:text="#{portal.productos.guardar}">Guardar</button>
+                    <a class="btn pz-pill" th:href="@{/portal/productos}" th:text="#{menuPortal.cancelar}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:replace="~{portal/servicio-form :: scriptImagen}"></script>
+</body>
+</html>

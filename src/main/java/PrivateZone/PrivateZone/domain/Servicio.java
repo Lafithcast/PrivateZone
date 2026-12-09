@@ -2,6 +2,7 @@ package PrivateZone.PrivateZone.domain;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Data;
@@ -38,6 +39,19 @@ public class Servicio implements Serializable {
     @ManyToOne(optional = false)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
+
+    // foto de ejemplo o subida desde el portal (opcional)
+    @Column(length = 300)
+    private String imagenUrl;
+
+    // quién lo editó por última vez desde el portal y cuándo (columna "Última edición")
+    @ManyToOne
+    @JoinColumn(name = "actualizado_por")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Colaborador actualizadoPor;
+
+    private LocalDateTime actualizadoEn;
 
     // relación unidireccional: la tabla intermedia es servicio_especialista
     @ManyToMany

@@ -233,6 +233,18 @@ CREATE TABLE recomendacion (
     CONSTRAINT fk_recomendacion_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id),
     CONSTRAINT fk_recomendacion_producto FOREIGN KEY (producto_id) REFERENCES producto (id)
 ) ENGINE=InnoDB;
+
+-- "Última edición" en Menú y servicios del portal, y foto opcional de cada servicio
+ALTER TABLE producto
+    ADD COLUMN actualizado_por BIGINT NULL,
+    ADD COLUMN actualizado_en DATETIME NULL,
+    ADD CONSTRAINT fk_producto_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id);
+
+ALTER TABLE servicio
+    ADD COLUMN imagen_url VARCHAR(300) NULL,
+    ADD COLUMN actualizado_por BIGINT NULL,
+    ADD COLUMN actualizado_en DATETIME NULL,
+    ADD CONSTRAINT fk_servicio_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id);
 -- ===== PARTE 3 · CAFÉ =====
 
 -- ---------- Datos de ejemplo ----------
@@ -397,4 +409,17 @@ INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) V
 INSERT INTO recomendacion (colaborador_id, producto_id) VALUES
 ((SELECT id FROM colaborador WHERE correo = 'sendry.hernandez@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Capuchino de la casa')),
 ((SELECT id FROM colaborador WHERE correo = 'hellen.mora@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'));
+-- fotos de ejemplo de los servicios (Pexels, uso libre)
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3992863/pexels-photo-3992863.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte de cabello';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3065170/pexels-photo-3065170.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Peinado';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3992875/pexels-photo-3992875.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte y peinado';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/7755223/pexels-photo-7755223.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte clásico';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/7697285/pexels-photo-7697285.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Arreglo de barba';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3998417/pexels-photo-3998417.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte y barba';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/19239100/pexels-photo-19239100.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Manicura';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/14267564/pexels-photo-14267564.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Pedicura';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/14267564/pexels-photo-14267564.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Uñas en gel';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3985323/pexels-photo-3985323.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Limpieza facial profunda';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3985329/pexels-photo-3985329.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Tratamiento hidratante';
+
 -- ===== PARTE 3 · CAFÉ =====
