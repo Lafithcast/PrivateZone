@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 
 /**
  * Tabla de permisos del portal: qué puede hacer cada rol. SecurityConfig la usa para proteger las rutas
@@ -74,6 +76,26 @@ public final class Permisos {
     // los pedidos y reservas del Café no les sirven a las estilistas, que solo ven su agenda
     public static String[] rolesPedidos() {
         return new String[] {ADMIN, SUPERVISOR, BARISTA, RECEPCIONISTA};
+    }
+
+    // el producto que recomienda cada barista lo eligen administración y supervisión
+    public static String[] rolesRecomendaciones() {
+        return new String[] {ADMIN, SUPERVISOR};
+    }
+
+    // true si quien inició sesión tiene alguno de los roles (códigos sin el prefijo ROLE_)
+    public static boolean tieneAlgunRol(Authentication autenticacion, String... codigos) {
+        if (autenticacion == null) {
+            return false;
+        }
+        for (GrantedAuthority a : autenticacion.getAuthorities()) {
+            for (String codigo : codigos) {
+                if ((ColaboradorUserDetailsService.PREFIJO_ROL + codigo).equals(a.getAuthority())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static boolean puedeVerServicios(String codigoRol) {

@@ -5,9 +5,12 @@
 
 package PrivateZone.PrivateZone.controllers;
 
+import PrivateZone.PrivateZone.security.Permisos;
 import PrivateZone.PrivateZone.service.CafeException;
 import PrivateZone.PrivateZone.service.CategoriaService;
 import PrivateZone.PrivateZone.service.ProductoService;
+import PrivateZone.PrivateZone.service.RecomendacionService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,22 +29,32 @@ public class PortalProductoController {
 
     private final ProductoService productoService;
     private final CategoriaService categoriaService;
+    private final RecomendacionService recomendacionService;
 
     public PortalProductoController(ProductoService productoService,
-            CategoriaService categoriaService) {
+            CategoriaService categoriaService,
+            RecomendacionService recomendacionService) {
         this.productoService = productoService;
         this.categoriaService = categoriaService;
+        this.recomendacionService = recomendacionService;
     }
 
     @GetMapping
     public String listar(@RequestParam(required = false) Long categoriaId,
-            Model model) {
+            Authentication autenticacion, Model model) {
         model.addAttribute("categorias",
                 categoriaService.getCategoriasPorArea("CAFE"));
         model.addAttribute("productos", categoriaId == null
                 ? productoService.getProductos()
                 : productoService.getProductosPorCategoria(categoriaId));
         model.addAttribute("categoriaSel", categoriaId);
+        // recomendaciones de baristas: solo administración y supervisión las ven y editan
+        boolean editaRecomendaciones = Permisos.tieneAlgunRol(autenticacion, Permisos.rolesRecomendaciones());
+        model.addAttribute("editaRecomendaciones", editaRecomendaciones);
+        if (editaRecomendaciones) {
+            model.addAttribute("equipoCafe", recomendacionService.getEquipoCafe());
+            model.addAttribute("todosProductos", productoService.getProductos());
+        }
         return "portal/productos";
     }
 
