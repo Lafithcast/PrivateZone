@@ -47,7 +47,6 @@ public class WebConfig implements WebMvcConfigurer {
     // muestran "Próximamente". Cuando exista el controlador real, este tiene prioridad y reemplaza la página.
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/portal/pedidos").setViewName("portal/proximamente");
         registry.addViewController("/portal/agenda").setViewName("portal/proximamente");
         registry.addViewController("/portal/promociones").setViewName("portal/proximamente");
     }
