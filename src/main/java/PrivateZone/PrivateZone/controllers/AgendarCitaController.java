@@ -6,7 +6,9 @@ import PrivateZone.PrivateZone.domain.Servicio;
 import PrivateZone.PrivateZone.dto.CitaForm;
 import PrivateZone.PrivateZone.service.AgendaException;
 import PrivateZone.PrivateZone.service.CitaService;
+import PrivateZone.PrivateZone.service.PayPalService;
 import PrivateZone.PrivateZone.service.ServicioService;
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -114,7 +116,7 @@ public class AgendarCitaController {
 
     @PostMapping("/confirmar")
     public String confirmar(@ModelAttribute("citaForm") CitaForm form, BindingResult binding, Model model,
-            RedirectAttributes redirect, SessionStatus status) {
+            RedirectAttributes redirect, SessionStatus status, HttpSession sesion) {
         // se valida todo de nuevo, no solo el último paso
         Servicio servicio = cargarServicio(form);
         List<String> errores = validarPaso1(form, servicio);
@@ -142,16 +144,19 @@ public class AgendarCitaController {
         cita.setTelefono(form.getTelefono());
         cita.setFecha(form.getFecha());
         cita.setHora(form.getHora());
+        Cita guardada;
         try {
             // el service revisa disponibilidad, asigna especialista si no hay preferencia y guarda
-            citaService.agendar(cita);
+            guardada = citaService.agendar(cita);
         } catch (AgendaException e) {
             redirect.addFlashAttribute("errores", List.of(e.getClave()));
             return "redirect:/salon/agendar/fecha";
         }
 
+        sesion.setAttribute(PayPalService.CITA_POR_PAGAR, guardada.getId());
         status.setComplete();
         redirect.addFlashAttribute("citaOk", true);
+        redirect.addFlashAttribute("citaPorPagar", true);
         return "redirect:/salon";
     }
 

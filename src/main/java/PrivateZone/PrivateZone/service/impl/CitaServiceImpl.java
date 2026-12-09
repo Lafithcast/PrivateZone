@@ -25,6 +25,7 @@ public class CitaServiceImpl implements CitaService {
     private static final int INTERVALO_MINUTOS = 30;
     private static final DayOfWeek DIA_NO_LABORAL = DayOfWeek.SUNDAY;
     private static final String ESTADO_CANCELADA = "CANCELADA";
+    private static final String ESTADO_CONFIRMADA = "CONFIRMADA";
 
     private final CitaRepository citaRepository;
 
@@ -113,6 +114,14 @@ public class CitaServiceImpl implements CitaService {
             cita.setEspecialista(libre);
         }
         return citaRepository.save(cita);
+    }
+
+    @Override
+    @Transactional
+    public void confirmarPago(Cita cita, String idCaptura) {
+        cita.setEstado(ESTADO_CONFIRMADA);
+        cita.setPaypalCaptureId(idCaptura);
+        citaRepository.save(cita);
     }
 
     // especialistas activas del servicio ordenadas por id

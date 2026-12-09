@@ -67,3 +67,21 @@ La tabla vive en `security/Permisos.java`. El menú lateral solo muestra lo perm
 ## Idiomas
 
 Selector ES / EN en el encabezado (`?lang=es` o `?lang=en`). Textos en `messages.properties` y `messages_en.properties` (archivos ASCII con escapes `\uXXXX`; no guardarlos con otra codificación).
+
+## Pago en línea de citas (PayPal Sandbox)
+
+Después de agendar una cita, el cliente puede pagarla en línea con PayPal o pagar al llegar.
+Si paga, la cita pasa de Pendiente a Confirmada y se guardan el id de la orden y el de la captura.
+
+Configuración local:
+
+1. Crear una app Sandbox en developer.paypal.com y copiar el Client ID y el Secret.
+2. Definir las variables de entorno `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET`. Nunca escribir las credenciales en archivos del repositorio.
+3. Sin esas variables la aplicación arranca normal y el botón de pago no aparece.
+
+Detalles:
+
+- Los precios están en colones y PayPal no acepta CRC, así que se cobra en USD usando `paypal.tipo-cambio` de `application.properties`.
+- El monto lo calcula siempre el servidor; el navegador solo transporta el id de la orden.
+- Recargar la página de éxito no cobra dos veces.
+- Pruebas: pagar con la cuenta Personal del sandbox y verificar la transacción en la cuenta Business.

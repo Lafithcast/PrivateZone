@@ -7,7 +7,18 @@
 
 <main class="container-xxl px-4 py-5">
     <div class="alert alert-success" th:if="${citaOk}" th:text="#{agenda.ok}">Cita registrada</div>
+    <div class="alert alert-success" th:if="${pagoOk}" th:text="#{pago.ok}">Pago recibido</div>
+    <div class="alert alert-danger" th:if="${pagoError != null}" th:text="#{${pagoError}}">Error de pago</div>
     <div class="alert alert-danger" th:if="${resenaError != null}" th:text="#{${resenaError}}">Error</div>
+
+    <div class="pz-card p-4 mb-4" th:if="${citaPorPagar == true and @payPalClient.estaConfigurado()}">
+        <p class="pz-text mb-3" th:text="#{pago.ayuda}">Tu cita quedó pendiente.</p>
+        <form th:action="@{/paypal/checkout}" method="post">
+            <button type="submit" class="btn pz-btn-dark">
+                <i class="bi bi-paypal me-1"></i> [[#{pago.pagarPaypal}]]
+            </button>
+        </form>
+    </div>
 
     <!-- ===================== RESUMEN ===================== -->
     <div class="pz-card p-4 p-lg-5 mb-4">
