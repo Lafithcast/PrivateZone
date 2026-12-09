@@ -35,6 +35,9 @@ public class PromocionPortalServiceImpl implements PromocionPortalService {
     private static final List<String> ICONOS = List.of("bi-stars", "bi-cup-straw", "bi-cup-hot", "bi-egg-fried",
             "bi-cake2", "bi-scissors", "bi-person-badge", "bi-flower2");
 
+    // áreas a las que puede pertenecer una promoción
+    private static final List<String> AREAS = List.of("CAFE", "SALON");
+
     private static final String CARPETA_IMAGENES = "promociones";
     private static final int MAX_ETIQUETA = 60;
     private static final int MAX_TITULO = 100;
@@ -122,6 +125,9 @@ public class PromocionPortalServiceImpl implements PromocionPortalService {
         if (form.getIcono() == null || !ICONOS.contains(form.getIcono())) {
             errores.add("promoPortal.error.icono");
         }
+        if (form.getArea() == null || !AREAS.contains(form.getArea())) {
+            errores.add("promoPortal.error.area");
+        }
         if (form.getOrden() != null && form.getOrden() < 0) {
             errores.add("promoPortal.error.orden");
         }
@@ -146,6 +152,7 @@ public class PromocionPortalServiceImpl implements PromocionPortalService {
         promocion.setPrecio(form.getPrecio());
         promocion.setPrecioAnterior(form.getPrecioAnterior());
         promocion.setIcono(form.getIcono());
+        promocion.setArea(form.getArea());
         promocion.setActiva(form.isActiva());
         promocion.setOrden(form.getOrden() == null ? 0 : form.getOrden());
         promocion.setFechaInicio(form.getFechaInicio());

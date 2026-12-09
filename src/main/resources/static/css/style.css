@@ -211,3 +211,7 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 .pz-res-grafico { position: relative; height: 280px; }
 .pz-res-ticket { padding: .9rem 0; border-bottom: 1px solid var(--pz-beige); }
 .pz-res-ticket:last-child { border-bottom: 0; }
+
+/* ===== REVISION FINAL ===== */
+.pz-vista-previa { position: sticky; top: 5rem; }
+.pz-vista-visual { min-height: 180px; }

@@ -150,6 +150,21 @@ class PromocionPortalServiceImplTest {
     }
 
     @Test
+    void elAreaSeGuardaYSoloAceptaCafeOSalon() {
+        PromocionForm f = form();
+        f.setArea("CAFE");
+        assertEquals("CAFE", service.guardar(null, f, null, autenticacion).getArea());
+
+        // sin elegir área queda en el valor por defecto del formulario
+        assertEquals("SALON", service.guardar(null, form(), null, autenticacion).getArea());
+
+        f.setArea("OTRA");
+        assertEquals(List.of("promoPortal.error.area"), claves(f));
+        f.setArea(null);
+        assertEquals(List.of("promoPortal.error.area"), claves(f));
+    }
+
+    @Test
     void estadoCalculado() {
         LocalDate hoy = LocalDate.of(2026, 10, 3);
         assertEquals("VIGENTE", PromocionPortalServiceImpl.calcularEstado(promocion(1L, true, null, null), hoy));

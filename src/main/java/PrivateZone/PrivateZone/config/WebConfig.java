@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
@@ -41,13 +40,5 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
         registry.addInterceptor(portalModeloInterceptor).addPathPatterns("/portal/**");
-    }
-
-    // Pantallas de otras partes del proyecto que todavía no existen: el menú ya las enlaza y mientras tanto
-    // muestran "Próximamente". Cuando exista el controlador real, este tiene prioridad y reemplaza la página.
-    @Override
-    public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/portal/agenda").setViewName("portal/proximamente");
-        registry.addViewController("/portal/promociones").setViewName("portal/proximamente");
     }
 }

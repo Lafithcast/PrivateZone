@@ -58,6 +58,7 @@ class HerramientasAsistenteTest {
         ResourceBundleMessageSource mensajes = new ResourceBundleMessageSource();
         mensajes.setBasename("messages");
         mensajes.setDefaultEncoding("UTF-8");
+        mensajes.setFallbackToSystemLocale(false);
         herramientas = new HerramientasAsistente(servicioService, promocionService, resenaService, citaService, mensajes, mapper);
         historial = new HistorialAsistente();
 

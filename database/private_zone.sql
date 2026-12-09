@@ -78,6 +78,9 @@ CREATE TABLE promocion (
     fecha_fin DATE,
     -- ===== PARTE 2 · GALERÍA Y PROMOCIONES ===== (imagen opcional en Supabase y quién editó por última vez)
     imagen_url VARCHAR(300) NULL,
+    -- área de la promoción (CAFE o SALON): define a dónde lleva "Reservar ahora" y la foto de respaldo
+    -- si ya tenías la base: ALTER TABLE promocion ADD COLUMN area VARCHAR(10) NOT NULL DEFAULT 'SALON';
+    area VARCHAR(10) NOT NULL DEFAULT 'SALON',
     actualizado_por BIGINT NULL,
     actualizado_en DATETIME NULL,
     PRIMARY KEY (id),
@@ -285,22 +288,22 @@ INSERT INTO colaborador (area, nombre, rol_id, estado, iniciales, puesto, correo
 ('ADMIN', 'Administrador', (SELECT id FROM rol WHERE codigo = 'ADMIN'), 'ACTIVO', 'AD', 'Administrador', 'admin@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW'),
 ('ADMIN', 'Recepcion', (SELECT id FROM rol WHERE codigo = 'RECEPCIONISTA'), 'ACTIVO', 'RE', 'Recepcionista', 'recepcion@privatezone.cr', '$2a$10$X1YPnBCknh5DLVRFAq7KheyPKh0kpF9jGw5wGFSeZPLeNc.nscKfW');
 
-INSERT INTO promocion (etiqueta, titulo, descripcion, precio, precio_anterior, icono, activa, orden, fecha_inicio, fecha_fin) VALUES
+INSERT INTO promocion (etiqueta, titulo, descripcion, precio, precio_anterior, icono, activa, orden, fecha_inicio, fecha_fin, area) VALUES
 ('Café + Salón · Combo', 'Desayuno + Manicura Express',
  'Empezá el día con un desayuno de la casa y salí con las uñas listas. Todo en una sola visita.',
- 14500, 18000, 'bi-stars', 1, 1, NULL, NULL),
+ 14500, 18000, 'bi-stars', 1, 1, NULL, NULL, 'SALON'),
 ('Café · Temporada', 'Cold brew de la casa',
  'Nuestro café frío de lote pequeño, infusionado por 18 horas. Llévalo o disfrútalo aquí.',
- 2900, NULL, 'bi-cup-straw', 1, 2, NULL, NULL),
+ 2900, NULL, 'bi-cup-straw', 1, 2, NULL, NULL, 'CAFE'),
 ('Salón · Bienestar', 'Limpieza facial + masaje relajante',
  'Un ritual de una hora para renovar tu piel y soltar la tensión, con café de cortesía.',
- 32000, 40000, 'bi-flower2', 1, 3, NULL, NULL);
+ 32000, 40000, 'bi-flower2', 1, 3, NULL, NULL, 'SALON');
 
 -- Datos de ejemplo: promoción con fecha de fin pasada para verificar el filtro de vigencia
-INSERT INTO promocion (etiqueta, titulo, descripcion, precio, precio_anterior, icono, activa, orden, fecha_inicio, fecha_fin) VALUES
+INSERT INTO promocion (etiqueta, titulo, descripcion, precio, precio_anterior, icono, activa, orden, fecha_inicio, fecha_fin, area) VALUES
 ('Demo · Vencida', 'Promoción vencida (demo)',
  'Datos de ejemplo: no debe aparecer en el carrusel porque su fecha de fin ya pasó.',
- 1000, NULL, 'bi-stars', 1, 4, NULL, DATE_SUB(CURDATE(), INTERVAL 7 DAY));
+ 1000, NULL, 'bi-stars', 1, 4, NULL, DATE_SUB(CURDATE(), INTERVAL 7 DAY), 'SALON');
 
 INSERT INTO producto (nombre, descripcion, precio, disponible, para_llevar, categoria_id) VALUES
 ('Espresso doble', 'Shot doble de Tarrazú, notas de chocolate oscuro y caramelo.', 1800, 1, 1,

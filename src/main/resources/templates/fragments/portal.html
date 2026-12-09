@@ -80,6 +80,16 @@
                        th:attr="aria-current=${activo == 'promociones'} ? 'page'">
                         <i class="bi bi-megaphone"></i><span th:text="#{portal.menu.promociones}">Promociones</span>
                     </a>
+                    <a class="pz-portal-item" th:if="${veContenido}" th:href="@{/portal/galeria}"
+                       th:classappend="${activo == 'galeria'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'galeria'} ? 'page'">
+                        <i class="bi bi-images"></i><span th:text="#{portal.menu.galeria}">Galería del Salón</span>
+                    </a>
+                    <a class="pz-portal-item" th:if="${veContenido}" th:href="@{/portal/resenas}"
+                       th:classappend="${activo == 'resenas'} ? 'pz-portal-active'"
+                       th:attr="aria-current=${activo == 'resenas'} ? 'page'">
+                        <i class="bi bi-star"></i><span th:text="#{portal.menu.resenas}">Reseñas</span>
+                    </a>
                     <a class="pz-portal-item" th:if="${permisos?.contains('PERSONAL')}" th:href="@{/portal/colaboradores}"
                        th:classappend="${activo == 'colaboradores'} ? 'pz-portal-active'"
                        th:attr="aria-current=${activo == 'colaboradores'} ? 'page'">

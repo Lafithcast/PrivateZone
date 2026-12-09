@@ -6,9 +6,11 @@ Spring Boot 4.1.2 · Java 17 · Thymeleaf · Bootstrap · Spring Security · MyS
 ## Instalación
 
 1. Instalar JDK 17, Maven y MySQL 8.
-2. En MySQL Workbench (como `root`) ejecutar `database/private_zone.sql`. Crea la base `private_zone`, el usuario de la aplicación, las tablas y los datos de prueba. Si ya la tenías, volvé a ejecutarlo: el esquema cambió (roles, puesto, token_recuperacion).
-3. Copiar `src/main/resources/application.properties.example` a `application.properties` (o usar el existente) y revisar usuario y clave de MySQL.
+2. En MySQL Workbench (como `root`) ejecutar `database/private_zone.sql`. Crea la base `private_zone`, el usuario de la aplicación, las tablas y los datos de prueba. Si ya la tenías, volvé a ejecutarlo: el esquema cambió (roles, puesto, token_recuperacion, área de las promociones).
+3. Opcional: si tu MySQL usa otro usuario, clave o puerto, copiá `application.properties.example` como `application-local.properties` (no lo subas) y ajustá los valores. No modifiques `application.properties`.
 4. Abrir en NetBeans, **Reload POM** y ejecutar. Sitio en <http://localhost:8086>.
+
+La aplicación necesita conexión a internet: Bootstrap, los íconos, las fuentes y las imágenes de demostración se cargan desde servidores externos.
 
 ### Correo (opcional)
 
@@ -60,13 +62,18 @@ La tabla vive en `security/Permisos.java`. El menú lateral solo muestra lo perm
 
 - **Resumen del día**, **Productos**, **Servicios**: administración del menú y los servicios.
 - **Colaboradores y roles**: tarjetas por rol, tabla de personal con permisos, crear/editar/activar/desactivar e invitar por correo.
-- **Agenda de citas, Pedidos y reservas, Promociones**: pantallas de otras partes; mientras no existan muestran "Próximamente".
+- **Agenda de citas**: citas del día por fecha, con filtros por estado y especialista y cambio de estado (confirmar, iniciar, completar o cancelar).
+- **Pedidos y reservas**: pedidos para llevar y reservas de mesa del Café, con su estado.
+- **Promociones**: crear, editar, activar/desactivar y eliminar las promociones del carrusel de inicio; cada una es del área Café o Salón y tiene vista previa en vivo.
+- **Galería**: imágenes del Salón que se muestran en la galería pública, con categoría y orden.
+- **Reseñas**: moderación de las reseñas de servicios (aprobar o rechazar antes de publicarlas).
+- **Asistente del Salón**: chat flotante de las páginas públicas del Salón (ver la sección del asistente virtual).
 - **Recuperar contraseña**: `/recuperar` envía un enlace de un solo uso (vence en 60 min; invitaciones 72 h).
 - **Recordarme**: mantiene la sesión 14 días. **Cerrar sesión** está en el menú lateral.
 
 ## Idiomas
 
-Selector ES / EN en el encabezado (`?lang=es` o `?lang=en`). Textos en `messages.properties` y `messages_en.properties` (archivos ASCII con escapes `\uXXXX`; no guardarlos con otra codificación).
+Selector ES / EN en el encabezado (`?lang=es` o `?lang=en`). Textos en `messages.properties` y `messages_en.properties` (archivos UTF-8).
 
 ## Pago en línea de citas (PayPal Sandbox)
 

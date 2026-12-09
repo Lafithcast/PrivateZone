@@ -79,6 +79,7 @@ public class PortalPromocionController {
         form.setPrecio(p.getPrecio());
         form.setPrecioAnterior(p.getPrecioAnterior());
         form.setIcono(p.getIcono());
+        form.setArea(p.getArea());
         form.setActiva(p.isActiva());
         form.setOrden(p.getOrden());
         form.setFechaInicio(p.getFechaInicio());
