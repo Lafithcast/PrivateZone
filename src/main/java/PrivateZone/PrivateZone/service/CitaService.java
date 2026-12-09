@@ -32,6 +32,8 @@ public interface CitaService {
     // revisa hora pasada y disponibilidad, asigna especialista si no hay preferencia y guarda, todo en una transacción; lanza AgendaException si no se puede
     Cita agendar(Cita cita);
 
+    void confirmarPago(Cita cita, String idCaptura);
+
     // horas de inicio válidas para el servicio: cada 30 minutos y terminando antes del cierre
     List<LocalTime> getHorasInicio(Servicio servicio);
 
