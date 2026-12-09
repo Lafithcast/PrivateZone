@@ -175,6 +175,8 @@ CREATE TABLE cita (
     fecha DATE NOT NULL,
     hora TIME NOT NULL,
     estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    paypal_order_id VARCHAR(64) NULL UNIQUE,
+    paypal_capture_id VARCHAR(64) NULL,
     PRIMARY KEY (id),
     -- agenda del día (Resumen del día) y horarios ocupados de cada especialista
     KEY idx_cita_fecha_hora (fecha, hora),
