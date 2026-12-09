@@ -30,6 +30,8 @@ El chat flotante de las páginas públicas del Salón usa un modelo de Google Ge
 2. Agregá en `src/main/resources/application-local.properties` (no se sube al repositorio) la propiedad `gemini.api-key` y, si querés, `gemini.model` y `gemini.timeout-segundos` (ver el `.example`).
 3. Reiniciá la aplicación.
 
+El asistente necesita una llave de Gemini en `application-local.properties`. Sin ella el resto del sistema funciona con normalidad y el asistente muestra que no está disponible. Si el modelo principal (`gemini.model`) está ocupado, se reintenta y después se usa `gemini.model-respaldo` una sola vez.
+
 La llave solo la usa el servidor (viaja en el encabezado `x-goog-api-key`): nunca llega al navegador ni a los logs. Sin llave la aplicación arranca igual y el chat avisa que el asistente no está disponible.
 
 ## Usuarios de prueba

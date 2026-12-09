@@ -6,7 +6,7 @@
 <div class="pz-portal-layout">
     <div th:replace="~{fragments/portal :: menu('agenda')}"></div>
     <main class="pz-portal-content">
-        <p class="pz-eyebrow text-uppercase mb-1" th:text="${agenda.fechaTexto}">Sábado 3 de octubre, 2026</p>
+        <p class="pz-eyebrow text-uppercase mb-1" th:text="${#temporals.format(agenda.fecha, 'EEEE d MMMM yyyy')}">Sábado 3 de octubre, 2026</p>
         <h1 class="pz-h2 mb-3" th:text="#{agendaPortal.titulo}">Agenda de citas</h1>
 
         <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>

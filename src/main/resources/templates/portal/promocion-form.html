@@ -143,7 +143,12 @@
         var urlLocal = null;
 
         function valor(id) { return document.getElementById(id).value; }
-        function conPuntos(numero) { return String(numero).replace(/B(?=(d{3})+(?!d))/g, '.'); }
+        // separador de miles con punto, igual que el carrusel del inicio (1.234.567)
+        function conPuntos(numero) {
+            var digitos = String(numero).replace(/[^0-9]/g, '');
+            if (digitos === '') { return ''; }
+            return digitos.replace(/(\d)(?=(\d{3})+$)/g, '$1.');
+        }
 
         function actualizar() {
             var etiqueta = valor('etiqueta').trim().toUpperCase() || vista.getAttribute('data-vacio-etiqueta').toUpperCase();
@@ -151,10 +156,10 @@
             document.getElementById('vistaEtiqueta2').textContent = etiqueta;
             document.getElementById('vistaTitulo').textContent = valor('titulo').trim() || vista.getAttribute('data-vacio-titulo');
             document.getElementById('vistaDescripcion').textContent = valor('descripcion').trim();
-            document.getElementById('vistaPrecio').textContent = valor('precio') ? conPuntos(valor('precio')) : '0';
+            document.getElementById('vistaPrecio').textContent = conPuntos(valor('precio')) || '0';
             var antes = valor('precioAnterior');
-            document.getElementById('vistaAntesCaja').hidden = !antes;
-            document.getElementById('vistaAntes').textContent = antes ? conPuntos(antes) : '';
+            document.getElementById('vistaAntesCaja').hidden = conPuntos(antes) === '';
+            document.getElementById('vistaAntes').textContent = conPuntos(antes);
             document.getElementById('vistaIcono').className = 'bi fs-1 mb-2 ' + valor('icono');
         }
 

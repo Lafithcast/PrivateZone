@@ -39,5 +39,7 @@
 # Sin gemini.api-key la aplicacion arranca igual, pero el chat muestra que el asistente no esta disponible.
 # La llave se saca gratis en Google AI Studio y NUNCA se sube al repositorio.
 #gemini.api-key=AIzaSy_ejemplo_no_real
-#gemini.model=gemini-flash-latest
+#gemini.model=gemini-3.5-flash-lite
+#gemini.model-respaldo=gemini-flash-latest
+#gemini.reintento-ms=1000
 #gemini.timeout-segundos=20

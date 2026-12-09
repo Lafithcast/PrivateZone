@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -24,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpRequest;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -112,9 +114,11 @@ class GeminiModeloIaClientTest {
         assertEquals(503, cuota.getEstadoHttp());
         assertFalse(String.valueOf(cuota.getMessage()).contains(LLAVE));
 
+        // un 500 se intenta 3 veces en total (la llamada y 2 reintentos)
         servidor.reset();
-        servidor.expect(request -> { }).andRespond(withServerError());
+        servidor.expect(ExpectedCount.times(3), request -> { }).andRespond(withServerError());
         assertEquals("asistente.error.ocupado", falla().getClave());
+        servidor.verify();
 
         servidor.reset();
         servidor.expect(request -> { }).andRespond(withStatus(HttpStatus.FORBIDDEN));
@@ -123,6 +127,105 @@ class GeminiModeloIaClientTest {
         servidor.reset();
         servidor.expect(request -> { }).andRespond(withStatus(HttpStatus.BAD_REQUEST));
         assertEquals("asistente.error.generico", falla().getClave());
+    }
+
+    // cliente con modelo principal, modelo de respaldo y espera 0 entre reintentos
+    private void conRespaldo(String respaldo) {
+        RestClient.Builder constructor = RestClient.builder();
+        servidor = MockRestServiceServer.bindTo(constructor).build();
+        cliente = new GeminiModeloIaClient(constructor, mapper, LLAVE, "principal", respaldo, 0);
+    }
+
+    private static String urlDe(String modelo) {
+        return "https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent";
+    }
+
+    private static final String RESPUESTA_OK = "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hola\"}]}}]}";
+
+    @Test
+    void un503SeReintentaYLuegoResponde() {
+        conRespaldo("respaldo");
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withSuccess(RESPUESTA_OK, MediaType.APPLICATION_JSON));
+
+        JsonNode turno = cliente.generar("i", contenidos(), herramientas());
+
+        assertEquals("Hola", turno.path("parts").path(0).path("text").asString());
+        servidor.verify();
+    }
+
+    @Test
+    void despuesDeTres503ResponderElRespaldo() {
+        conRespaldo("respaldo");
+        servidor.expect(ExpectedCount.times(3), requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        servidor.expect(requestTo(urlDe("respaldo"))).andRespond(withSuccess(RESPUESTA_OK, MediaType.APPLICATION_JSON));
+
+        JsonNode turno = cliente.generar("i", contenidos(), herramientas());
+
+        assertEquals("Hola", turno.path("parts").path(0).path("text").asString());
+        servidor.verify();
+    }
+
+    @Test
+    void un404EnElPrincipalUsaElRespaldoSinReintentar() {
+        conRespaldo("respaldo");
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        servidor.expect(requestTo(urlDe("respaldo"))).andRespond(withSuccess(RESPUESTA_OK, MediaType.APPLICATION_JSON));
+
+        JsonNode turno = cliente.generar("i", contenidos(), herramientas());
+
+        assertEquals("Hola", turno.path("parts").path(0).path("text").asString());
+        servidor.verify();
+    }
+
+    @Test
+    void siTodoFallaSeLanzaOcupado() {
+        conRespaldo("respaldo");
+        servidor.expect(ExpectedCount.times(3), requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        // el respaldo se llama una sola vez, sin reintentos
+        servidor.expect(requestTo(urlDe("respaldo"))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        AsistenteException e = falla();
+
+        assertEquals("asistente.error.ocupado", e.getClave());
+        servidor.verify();
+    }
+
+    @Test
+    void un401NoReintentaNiUsaRespaldo() {
+        conRespaldo("respaldo");
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+
+        AsistenteException e = falla();
+
+        assertEquals("asistente.error.noDisponible", e.getClave());
+        servidor.verify();
+    }
+
+    @Test
+    void sinRespaldoOConElMismoModeloNoSeLlamaDeNuevo() {
+        conRespaldo("");
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        assertEquals("asistente.error.cuota", falla().getClave());
+        servidor.verify();
+
+        conRespaldo("principal");
+        servidor.expect(requestTo(urlDe("principal"))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        assertEquals("asistente.error.generico", falla().getClave());
+        servidor.verify();
+    }
+
+    @Test
+    void sinLlaveNoSeLlamaANadaAunqueHayaRespaldo() {
+        RestClient.Builder constructor = RestClient.builder();
+        MockRestServiceServer simulado = MockRestServiceServer.bindTo(constructor).build();
+        GeminiModeloIaClient sinLlave = new GeminiModeloIaClient(constructor, mapper, "", "principal", "respaldo", 0);
+
+        AsistenteException e = assertThrows(AsistenteException.class, () -> sinLlave.generar("i", contenidos(), herramientas()));
+
+        assertEquals("asistente.error.noConfigurado", e.getClave());
+        // no se esperaba ninguna llamada: si hubiera ocurrido alguna, la prueba habría fallado
+        simulado.verify();
     }
 
     @Test

@@ -16,7 +16,6 @@ public class AgendaDia {
     private LocalDate fechaAnterior;
     private LocalDate fechaSiguiente;
     private boolean hoy;
-    private String fechaTexto;
 
     // filtros aplicados (null = sin filtro)
     private String estadoFiltro;

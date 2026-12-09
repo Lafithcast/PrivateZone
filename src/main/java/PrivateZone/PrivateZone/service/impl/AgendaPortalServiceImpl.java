@@ -8,10 +8,8 @@ import PrivateZone.PrivateZone.repository.ColaboradorRepository;
 import PrivateZone.PrivateZone.service.AgendaPortalException;
 import PrivateZone.PrivateZone.service.AgendaPortalService;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.security.core.Authentication;
@@ -39,8 +37,6 @@ public class AgendaPortalServiceImpl implements AgendaPortalService {
 
     private static final String AUTORIDAD_ESTILISTA = "ROLE_ESTILISTA";
     private static final String AREA_SALON = "SALON";
-    private static final Locale LOCALE = Locale.forLanguageTag("es-CR");
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM, yyyy", LOCALE);
 
     private final CitaRepository citaRepository;
     private final ColaboradorRepository colaboradorRepository;
@@ -71,8 +67,6 @@ public class AgendaPortalServiceImpl implements AgendaPortalService {
         agenda.setFechaAnterior(dia.minusDays(1));
         agenda.setFechaSiguiente(dia.plusDays(1));
         agenda.setHoy(dia.equals(LocalDate.now()));
-        String texto = dia.format(FORMATO_FECHA);
-        agenda.setFechaTexto(texto.substring(0, 1).toUpperCase(LOCALE) + texto.substring(1));
         agenda.setSoloPropias(soloPropias);
 
         String estadoFiltro = estado != null && ESTADOS.contains(estado) ? estado : null;

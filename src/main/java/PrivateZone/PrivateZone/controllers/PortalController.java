@@ -24,8 +24,8 @@ public class PortalController {
         return "redirect:/portal/acceso-denegado";
     }
 
-    // a donde llega quien intenta abrir una pantalla que su rol no permite
-    @GetMapping("/acceso-denegado")
+    // a donde llega quien intenta abrir una pantalla que su rol no permite (con cualquier método HTTP, también POST)
+    @RequestMapping("/acceso-denegado")
     public String accesoDenegado() {
         return "portal/acceso-denegado";
     }

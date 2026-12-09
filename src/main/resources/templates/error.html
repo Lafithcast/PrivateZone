@@ -9,7 +9,8 @@
     <div class="pz-card p-4 p-lg-5 text-center" th:with="codigo=${status != null ? status : 500}">
         <i class="bi bi-compass fs-1 pz-gold" th:if="${codigo == 404}"></i>
         <i class="bi bi-shield-lock fs-1 pz-gold" th:if="${codigo == 403}"></i>
-        <i class="bi bi-emoji-neutral fs-1 pz-gold" th:unless="${codigo == 404 or codigo == 403}"></i>
+        <i class="bi bi-signpost-split fs-1 pz-gold" th:if="${codigo == 400}"></i>
+        <i class="bi bi-emoji-neutral fs-1 pz-gold" th:unless="${codigo == 404 or codigo == 403 or codigo == 400}"></i>
 
         <h1 class="pz-h2 mt-2" th:if="${codigo == 404}" th:text="#{error.404.titulo}">No encontramos esa página</h1>
         <p class="pz-text" th:if="${codigo == 404}" th:text="#{error.404.desc}">La dirección no existe.</p>
@@ -17,8 +18,11 @@
         <h1 class="pz-h2 mt-2" th:if="${codigo == 403}" th:text="#{error.403.titulo}">No tenés acceso a esta página</h1>
         <p class="pz-text" th:if="${codigo == 403}" th:text="#{error.403.desc}">Tu usuario no tiene permiso.</p>
 
-        <h1 class="pz-h2 mt-2" th:unless="${codigo == 404 or codigo == 403}" th:text="#{error.generico.titulo}">Algo salió mal</h1>
-        <p class="pz-text" th:unless="${codigo == 404 or codigo == 403}" th:text="#{error.generico.desc}">Probá de nuevo en unos minutos.</p>
+        <h1 class="pz-h2 mt-2" th:if="${codigo == 400}" th:text="#{error.400.titulo}">Dirección no válida</h1>
+        <p class="pz-text" th:if="${codigo == 400}" th:text="#{error.400.desc}">La dirección que abriste no es válida.</p>
+
+        <h1 class="pz-h2 mt-2" th:unless="${codigo == 404 or codigo == 403 or codigo == 400}" th:text="#{error.generico.titulo}">Algo salió mal</h1>
+        <p class="pz-text" th:unless="${codigo == 404 or codigo == 403 or codigo == 400}" th:text="#{error.generico.desc}">Probá de nuevo en unos minutos.</p>
 
         <a class="btn pz-btn-dark" th:href="@{/}" th:text="#{error.volver}">Volver al inicio</a>
     </div>
