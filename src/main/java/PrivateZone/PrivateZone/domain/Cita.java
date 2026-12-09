@@ -43,4 +43,10 @@ public class Cita implements Serializable {
 
     @Column(nullable = false, length = 20)
     private String estado = "PENDIENTE";
+
+    @Column(name = "paypal_order_id", length = 64, unique = true)
+    private String paypalOrderId;
+
+    @Column(name = "paypal_capture_id", length = 64)
+    private String paypalCaptureId;
 }
