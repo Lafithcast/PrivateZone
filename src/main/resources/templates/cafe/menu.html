@@ -39,11 +39,9 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <span class="badge text-bg-light" th:each="a : ${p.alergenos}"
                               th:text="#{cafepag.contiene} + ' ' + ${a.nombre}">Contiene</span>
 
-                        <small class="d-block mt-2" th:if="${!p.disponible}"
-                               th:text="#{cafepag.agotado}">No disponible hoy</small>
-
+                        <!-- el controlador solo envía productos disponibles -->
                         <small class="d-block mt-2"
-                               th:if="${p.disponible and p.paraLlevar}"
+                               th:if="${p.paraLlevar}"
                                th:text="#{cafepag.llevar}">Disponible para llevar</small>
                     </div>
                 </div>
