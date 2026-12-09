@@ -18,5 +18,9 @@ public interface ProductoService {
 
     public List<Producto> getProductosPorCategoria(Long categoriaId);
 
+    // solo los productos disponibles (menú público)
+    public List<Producto> getProductosDisponibles();
+
+    // lanza CafeException si el precio no es válido o el producto no existe
     public void actualizarPrecio(Long id, Integer precio);
 }

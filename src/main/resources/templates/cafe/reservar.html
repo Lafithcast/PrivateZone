@@ -15,26 +15,36 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
             <div class="alert alert-success" th:if="${reservaOk}"
                  th:text="#{cafepag.reserva.ok}">Reserva registrada</div>
 
+            <!-- errores que devuelve el servidor (la validación del navegador es solo una ayuda) -->
+            <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+                <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+            </div>
+
+            <p class="pz-text small" th:text="#{cafepag.reserva.horario}">Atendemos de lunes a sábado de 8:00 a. m. a 5:00 p. m.</p>
+
             <form th:action="@{/cafe/reservar}" th:object="${reserva}" method="post" class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="nombre"
                            th:text="#{cafepag.reserva.nombre}">Nombre completo</label>
-                    <input class="form-control" type="text" th:field="*{nombre}" required>
+                    <input class="form-control" type="text" th:field="*{nombre}" maxlength="80" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="telefono"
                            th:text="#{cafepag.reserva.telefono}">Teléfono / WhatsApp</label>
-                    <input class="form-control" type="text" th:field="*{telefono}" required>
+                    <input class="form-control" type="tel" th:field="*{telefono}" maxlength="20"
+                           placeholder="8888-8888" required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="fecha"
                            th:text="#{cafepag.reserva.fecha}">Fecha</label>
-                    <input type="date" class="form-control" th:field="*{fecha}" required>
+                    <input type="date" class="form-control" th:field="*{fecha}" th:min="${fechaMinima}" required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="hora"
                            th:text="#{cafepag.reserva.hora}">Hora</label>
-                    <input type="time" class="form-control" th:field="*{hora}" step="600" required>
+                    <input type="time" class="form-control" th:field="*{hora}" step="600"
+                           th:min="${#temporals.format(horaApertura, 'HH:mm')}"
+                           th:max="${#temporals.format(horaCierre.minusMinutes(10), 'HH:mm')}" required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="personas"

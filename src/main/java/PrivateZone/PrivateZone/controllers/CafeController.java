@@ -6,12 +6,18 @@
 package PrivateZone.PrivateZone.controllers;
 
 import PrivateZone.PrivateZone.domain.ReservaMesa;
+import PrivateZone.PrivateZone.service.CafeException;
 import PrivateZone.PrivateZone.service.CategoriaService;
+import PrivateZone.PrivateZone.service.HorarioCafe;
 import PrivateZone.PrivateZone.service.ProductoService;
 import PrivateZone.PrivateZone.service.ReservaMesaService;
+import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +43,12 @@ public class CafeController {
         this.reservaMesaService = reservaMesaService;
     }
 
+    // el formulario público solo puede llenar estos campos (nunca id ni estado)
+    @InitBinder("reserva")
+    public void camposReserva(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "telefono", "fecha", "hora", "personas");
+    }
+
     @GetMapping
     public String inicio(Model model) {
         model.addAttribute("categorias",
@@ -48,21 +60,38 @@ public class CafeController {
     public String menu(Model model) {
         model.addAttribute("categorias",
                 categoriaService.getCategoriasPorArea("CAFE"));
-        model.addAttribute("productos", productoService.getProductos());
+        // el menú público solo muestra lo que hoy se puede pedir
+        model.addAttribute("productos", productoService.getProductosDisponibles());
         return "cafe/menu";
     }
 
     @GetMapping("/reservar")
     public String reservar(Model model) {
-        model.addAttribute("reserva", new ReservaMesa());
+        ReservaMesa reserva = new ReservaMesa();
+        reserva.setPersonas(2);
+        model.addAttribute("reserva", reserva);
+        prepararReserva(model);
         return "cafe/reservar";
     }
 
     @PostMapping("/reservar")
-    public String guardarReserva(@ModelAttribute("reserva") ReservaMesa reserva,
-            RedirectAttributes redirect) {
-        reservaMesaService.guardar(reserva);
+    public String guardarReserva(@ModelAttribute("reserva") ReservaMesa reserva, BindingResult binding,
+            Model model, RedirectAttributes redirect) {
+        // un valor que no se pudo convertir (fecha u hora con otro formato) queda en null y lo reporta el servicio
+        try {
+            reservaMesaService.guardar(reserva);
+        } catch (CafeException e) {
+            model.addAttribute("errores", e.getClaves());
+            prepararReserva(model);
+            return "cafe/reservar";
+        }
         redirect.addFlashAttribute("reservaOk", true);
         return "redirect:/cafe/reservar";
+    }
+
+    private void prepararReserva(Model model) {
+        model.addAttribute("fechaMinima", LocalDate.now());
+        model.addAttribute("horaApertura", HorarioCafe.APERTURA);
+        model.addAttribute("horaCierre", HorarioCafe.CIERRE);
     }
 }
