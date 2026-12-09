@@ -12,6 +12,7 @@ import PrivateZone.PrivateZone.service.CafeException;
 import PrivateZone.PrivateZone.service.CategoriaService;
 import PrivateZone.PrivateZone.service.HorarioCafe;
 import PrivateZone.PrivateZone.service.PedidoService;
+import PrivateZone.PrivateZone.service.RecomendacionService;
 import PrivateZone.PrivateZone.service.ProductoService;
 import PrivateZone.PrivateZone.service.ReservaMesaService;
 import java.time.LocalDate;
@@ -38,15 +39,18 @@ public class CafeController {
     private final ProductoService productoService;
     private final ReservaMesaService reservaMesaService;
     private final PedidoService pedidoService;
+    private final RecomendacionService recomendacionService;
 
     public CafeController(CategoriaService categoriaService,
             ProductoService productoService,
             ReservaMesaService reservaMesaService,
-            PedidoService pedidoService) {
+            PedidoService pedidoService,
+            RecomendacionService recomendacionService) {
         this.categoriaService = categoriaService;
         this.productoService = productoService;
         this.reservaMesaService = reservaMesaService;
         this.pedidoService = pedidoService;
+        this.recomendacionService = recomendacionService;
     }
 
     // el formulario público solo puede llenar estos campos (nunca id ni estado)
@@ -64,6 +68,8 @@ public class CafeController {
     public String inicio(Model model) {
         model.addAttribute("categorias",
                 categoriaService.getCategoriasPorArea("CAFE"));
+        // equipo de baristas con el producto que recomienda cada uno (HU-17)
+        model.addAttribute("equipo", recomendacionService.getEquipoCafe());
         return "cafe/inicio";
     }
 

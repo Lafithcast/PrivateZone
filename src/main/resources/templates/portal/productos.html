@@ -48,6 +48,48 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         </tbody>
     </table>
 
+    <!-- ========== RECOMENDACIONES DE BARISTAS (solo administración y supervisión) ========== -->
+    <section class="pz-card p-4 mt-4" th:if="${editaRecomendaciones}">
+        <h2 class="pz-h3" th:text="#{recomendacion.titulo}">Recomendaciones de baristas</h2>
+        <p class="pz-text small" th:text="#{recomendacion.desc}">Cada barista recomienda un producto en la página del Café.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th th:text="#{recomendacion.barista}">Barista</th>
+                        <th th:text="#{recomendacion.producto}">Producto recomendado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${equipoCafe}">
+                        <td>
+                            <strong th:text="${r.barista.nombre}">Nombre</strong>
+                            <small class="d-block pz-persona-rol" th:text="${r.barista.puesto}">Puesto</small>
+                        </td>
+                        <td>
+                            <form th:id="|reco-${r.barista.id}|" th:action="@{/portal/recomendaciones/{id}(id=${r.barista.id})}" method="post">
+                                <select class="form-select form-select-sm" name="productoId" th:aria-label="#{recomendacion.producto}">
+                                    <option value="" th:text="#{recomendacion.ninguno}">Sin recomendación</option>
+                                    <option th:each="p : ${todosProductos}" th:value="${p.id}"
+                                            th:selected="${r.producto != null and r.producto.id == p.id}"
+                                            th:text="${p.disponible} ? ${p.nombre} : ${p.nombre} + ' (' + #{portal.productos.no} + ')'">Producto</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <button type="submit" class="btn btn-sm btn-outline-dark" th:form="|reco-${r.barista.id}|"
+                                    th:text="#{portal.productos.guardar}">Guardar</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(equipoCafe)}">
+                        <td colspan="3" class="text-center pz-text" th:text="#{recomendacion.sinBaristas}">No hay baristas activos.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <div class="modal fade" id="modalPrecio" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">

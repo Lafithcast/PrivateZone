@@ -224,6 +224,15 @@ CREATE TABLE pedido_detalle (
     CONSTRAINT fk_detalle_pedido FOREIGN KEY (pedido_id) REFERENCES pedido (id),
     CONSTRAINT fk_detalle_producto FOREIGN KEY (producto_id) REFERENCES producto (id)
 ) ENGINE=InnoDB;
+
+-- producto que recomienda cada barista del Café (HU-17): uno por barista
+CREATE TABLE recomendacion (
+    colaborador_id BIGINT NOT NULL,
+    producto_id BIGINT NOT NULL,
+    PRIMARY KEY (colaborador_id),
+    CONSTRAINT fk_recomendacion_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id),
+    CONSTRAINT fk_recomendacion_producto FOREIGN KEY (producto_id) REFERENCES producto (id)
+) ENGINE=InnoDB;
 -- ===== PARTE 3 · CAFÉ =====
 
 -- ---------- Datos de ejemplo ----------
@@ -383,4 +392,9 @@ INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, es
 SET @pedido = LAST_INSERT_ID();
 INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
 (@pedido, (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'), 1, 2900);
+
+-- Datos de ejemplo: producto que recomienda cada barista
+INSERT INTO recomendacion (colaborador_id, producto_id) VALUES
+((SELECT id FROM colaborador WHERE correo = 'sendry.hernandez@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Capuchino de la casa')),
+((SELECT id FROM colaborador WHERE correo = 'hellen.mora@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'));
 -- ===== PARTE 3 · CAFÉ =====

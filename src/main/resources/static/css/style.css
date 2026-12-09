@@ -205,3 +205,6 @@ button.pz-portal-item { background: transparent; border: 0; width: 100%; text-al
 .pz-cantidad input { -moz-appearance: textfield; }
 .pz-cantidad input::-webkit-outer-spin-button, .pz-cantidad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pz-menu-img { display: block; width: 100%; height: 11rem; object-fit: cover; border-radius: 1rem; margin-bottom: 1rem; background: var(--pz-beige); }
+.pz-origen-img { display: block; width: 100%; height: 22rem; object-fit: cover; border-radius: 1.25rem; background: var(--pz-beige); }
+.pz-origen-dato { background: var(--pz-beige); border-radius: 1rem; padding: .9rem 1rem; height: 100%; display: flex; flex-direction: column; gap: .15rem; }
+.pz-origen-dato small { color: var(--pz-muted); font-size: .75rem; }
