@@ -198,6 +198,57 @@ CREATE TABLE reserva_mesa (
     KEY idx_reserva_mesa_fecha_hora (fecha, hora)
 ) ENGINE=InnoDB;
 
+-- ===== PARTE 3 · CAFÉ =====
+-- pedidos para llevar (HU-19): el cliente elige productos, hora de retiro (hoy) y paga en caja o por SINPE Móvil
+CREATE TABLE pedido (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(80) NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    fecha DATE NOT NULL,
+    hora_retiro TIME NOT NULL,
+    metodo_pago VARCHAR(10) NOT NULL,
+    total INT NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    -- pedidos del día (portal y Resumen del día)
+    KEY idx_pedido_fecha_hora (fecha, hora_retiro)
+) ENGINE=InnoDB;
+
+-- productos de cada pedido; precio_unitario es el precio al momento de pedir
+CREATE TABLE pedido_detalle (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    pedido_id BIGINT NOT NULL,
+    producto_id BIGINT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario INT NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_detalle_pedido FOREIGN KEY (pedido_id) REFERENCES pedido (id),
+    CONSTRAINT fk_detalle_producto FOREIGN KEY (producto_id) REFERENCES producto (id)
+) ENGINE=InnoDB;
+
+-- producto que recomienda cada barista del Café (HU-17): uno por barista
+CREATE TABLE recomendacion (
+    colaborador_id BIGINT NOT NULL,
+    producto_id BIGINT NOT NULL,
+    PRIMARY KEY (colaborador_id),
+    CONSTRAINT fk_recomendacion_colaborador FOREIGN KEY (colaborador_id) REFERENCES colaborador (id),
+    CONSTRAINT fk_recomendacion_producto FOREIGN KEY (producto_id) REFERENCES producto (id)
+) ENGINE=InnoDB;
+
+-- "Última edición" en Menú y servicios del portal, y foto opcional de cada servicio
+ALTER TABLE producto
+    ADD COLUMN actualizado_por BIGINT NULL,
+    ADD COLUMN actualizado_en DATETIME NULL,
+    ADD CONSTRAINT fk_producto_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id);
+
+ALTER TABLE servicio
+    ADD COLUMN imagen_url VARCHAR(300) NULL,
+    ADD COLUMN actualizado_por BIGINT NULL,
+    ADD COLUMN actualizado_en DATETIME NULL,
+    ADD CONSTRAINT fk_servicio_actualizado_por FOREIGN KEY (actualizado_por) REFERENCES colaborador (id);
+-- ===== PARTE 3 · CAFÉ =====
+
 -- ---------- Datos de ejemplo ----------
 
 INSERT INTO categoria (area, nombre, descripcion, precio_desde, icono) VALUES
@@ -313,3 +364,64 @@ INSERT INTO resena (servicio_id, nombre, calificacion, comentario, estado, cread
 ((SELECT id FROM servicio WHERE nombre = 'Limpieza facial profunda'), 'Carolina Jiménez', 5,
  'Salí con la piel renovada. Lo recomiendo.', 'APROBADA', '2026-10-01 11:45:00',
  (SELECT id FROM colaborador WHERE correo = 'admin@privatezone.cr'), '2026-10-01 14:00:00');
+
+-- ===== PARTE 3 · CAFÉ =====
+-- Imágenes de ejemplo de los productos (fotos gratuitas de Pexels)
+UPDATE producto SET imagen_url = 'https://images.pexels.com/photos/19257831/pexels-photo-19257831.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Espresso doble';
+UPDATE producto SET imagen_url = 'https://images.pexels.com/photos/30707443/pexels-photo-30707443.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Capuchino de la casa';
+UPDATE producto SET imagen_url = 'https://images.pexels.com/photos/12703064/pexels-photo-12703064.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Latte de vainilla';
+UPDATE producto SET imagen_url = 'https://images.pexels.com/photos/29450677/pexels-photo-29450677.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Gallo pinto de la casa';
+UPDATE producto SET imagen_url = 'https://images.pexels.com/photos/14411697/pexels-photo-14411697.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Croissant de almendra';
+
+-- Datos de ejemplo: pedidos para llevar de hoy (completados, confirmado y pendiente) para el portal y el Resumen del día
+INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, estado, creado_en) VALUES
+('Laura Vargas', '8812-3456', CURDATE(), '08:30:00', 'CAJA', 7100, 'COMPLETADA', TIMESTAMP(CURDATE(), '08:05:00'));
+SET @pedido = LAST_INSERT_ID();
+INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Gallo pinto de la casa'), 1, 4500),
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Capuchino de la casa'), 1, 2600);
+
+INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, estado, creado_en) VALUES
+('Diego Solís', '8723-4567', CURDATE(), '09:15:00', 'SINPE', 5800, 'COMPLETADA', TIMESTAMP(CURDATE(), '08:50:00'));
+SET @pedido = LAST_INSERT_ID();
+INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Espresso doble'), 2, 1800),
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Croissant de almendra'), 1, 2200);
+
+INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, estado, creado_en) VALUES
+('María Fernández', '8634-5678', CURDATE(), '10:40:00', 'CAJA', 7300, 'COMPLETADA', TIMESTAMP(CURDATE(), '10:10:00'));
+SET @pedido = LAST_INSERT_ID();
+INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'), 1, 2900),
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Croissant de almendra'), 2, 2200);
+
+INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, estado, creado_en) VALUES
+('José Rojas', '8545-6789', CURDATE(), '12:05:00', 'SINPE', 5200, 'CONFIRMADA', TIMESTAMP(CURDATE(), '11:40:00'));
+SET @pedido = LAST_INSERT_ID();
+INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Capuchino de la casa'), 2, 2600);
+
+INSERT INTO pedido (nombre, telefono, fecha, hora_retiro, metodo_pago, total, estado, creado_en) VALUES
+('Andrea Castro', '8456-7890', CURDATE(), '15:30:00', 'CAJA', 2900, 'PENDIENTE', TIMESTAMP(CURDATE(), '15:00:00'));
+SET @pedido = LAST_INSERT_ID();
+INSERT INTO pedido_detalle (pedido_id, producto_id, cantidad, precio_unitario) VALUES
+(@pedido, (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'), 1, 2900);
+
+-- Datos de ejemplo: producto que recomienda cada barista
+INSERT INTO recomendacion (colaborador_id, producto_id) VALUES
+((SELECT id FROM colaborador WHERE correo = 'sendry.hernandez@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Capuchino de la casa')),
+((SELECT id FROM colaborador WHERE correo = 'hellen.mora@privatezone.cr'), (SELECT id FROM producto WHERE nombre = 'Latte de vainilla'));
+-- fotos de ejemplo de los servicios (Pexels, uso libre)
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3992863/pexels-photo-3992863.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte de cabello';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3065170/pexels-photo-3065170.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Peinado';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3992875/pexels-photo-3992875.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte y peinado';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/7755223/pexels-photo-7755223.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte clásico';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/7697285/pexels-photo-7697285.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Arreglo de barba';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3998417/pexels-photo-3998417.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Corte y barba';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/19239100/pexels-photo-19239100.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Manicura';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/14267564/pexels-photo-14267564.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Pedicura';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/14267564/pexels-photo-14267564.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Uñas en gel';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3985323/pexels-photo-3985323.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Limpieza facial profunda';
+UPDATE servicio SET imagen_url = 'https://images.pexels.com/photos/3985329/pexels-photo-3985329.jpeg?auto=compress&cs=tinysrgb&w=600' WHERE nombre = 'Tratamiento hidratante';
+
+-- ===== PARTE 3 · CAFÉ =====

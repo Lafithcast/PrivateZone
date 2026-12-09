@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestMatchers("/portal/colaboradores/**").hasAnyRole(Permisos.roles(Permiso.PERSONAL))
                 .requestMatchers("/portal/promociones/**").hasAnyRole(Permisos.roles(Permiso.PROMOS))
                 .requestMatchers("/portal/servicios/**").hasAnyRole(Permisos.rolesServicios())
+                .requestMatchers("/portal/recomendaciones/**").hasAnyRole(Permisos.rolesRecomendaciones())
                 .requestMatchers("/portal/productos/**").hasAnyRole(Permisos.roles(Permiso.MENU))
                 .requestMatchers("/portal/pedidos/**").hasAnyRole(Permisos.rolesPedidos())
                 .requestMatchers("/portal/agenda/**").hasAnyRole(Permisos.roles(Permiso.AGENDA))

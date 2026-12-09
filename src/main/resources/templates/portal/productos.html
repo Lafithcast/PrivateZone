@@ -10,75 +10,132 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 <div class="pz-portal-layout">
 <div th:replace="~{fragments/portal :: menu('productos')}"></div>
 <main class="pz-portal-content">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="pz-h2 mb-0" th:text="#{portal.menu.menuServicios}">Menú y servicios</h1>
+        <a class="btn pz-btn-dark" th:href="@{/portal/productos/nuevo}"><i class="bi bi-plus-lg me-1"></i><span th:text="#{menuPortal.agregarProducto}">Agregar producto</span></a>
+    </div>
+    <ul th:replace="~{fragments/portal :: menuTabs('cafe')}"></ul>
+
     <div class="alert alert-success" th:if="${mensajeOk != null}" th:text="#{${mensajeOk}}">Listo</div>
     <div class="alert alert-danger" th:if="${mensajeError != null}" th:text="#{${mensajeError}}">Error</div>
 
-    <form method="get" th:action="@{/portal/productos}" class="mb-3">
-        <select name="categoriaId" class="form-select w-auto" onchange="this.form.submit()">
+    <form method="get" th:action="@{/portal/productos}" class="d-flex flex-wrap gap-2 mb-3">
+        <select name="categoriaId" class="form-select w-auto" onchange="this.form.submit()" th:aria-label="#{portal.productos.categoria}">
             <option value="" th:text="#{portal.productos.todas}">Todas las categorías</option>
-            <option th:each="c : ${categorias}" th:value="${c.id}"
-                    th:text="${c.nombre}"
+            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
                     th:selected="${c.id == categoriaSel}">Categoría</option>
         </select>
+        <select name="disponible" class="form-select w-auto" onchange="this.form.submit()" th:aria-label="#{portal.productos.disponible}">
+            <option value="" th:text="#{menuPortal.filtro.todos}">Todos</option>
+            <option value="si" th:selected="${disponibleSel == true}" th:text="#{menuPortal.filtro.activos}">Activos</option>
+            <option value="no" th:selected="${disponibleSel == false}" th:text="#{menuPortal.filtro.pausados}">Pausados</option>
+        </select>
     </form>
-    
-    <table class="table align-middle">
-        <thead>
-            <tr>
-                <th th:text="#{portal.productos.producto}">Producto</th>
-                <th th:text="#{portal.productos.categoria}">Categoría</th>
-                <th th:text="#{portal.productos.precio}">Precio</th>
-                <th th:text="#{portal.productos.disponible}">Disponible</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="p : ${productos}">
-                <td th:text="${p.nombre}">Producto</td>
-                <td th:text="${p.categoria.nombre}">Categoría</td>
-                <td>₡<span th:text="${#numbers.formatInteger(p.precio, 1, 'POINT')}">0</span></td>
-                <td th:text="${p.disponible} ? #{portal.productos.si} : #{portal.productos.no}">Disponible</td>
-                <td>
-                    <button type="button" class="btn btn-sm btn-outline-dark"
-                            data-bs-toggle="modal" data-bs-target="#modalPrecio"
-                            th:attr="data-id=${p.id},data-precio=${p.precio},data-nombre=${p.nombre}"
-                            th:text="#{portal.productos.editar}">Editar precio</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
 
-    <div class="modal fade" id="modalPrecio" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form th:action="@{/portal/productos/precio}" method="post">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalPrecioTitulo" th:text="#{portal.productos.editar}">Editar precio</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <input type="hidden" name="id" id="modalPrecioId">
-                        <label class="form-label" for="modalPrecioValor" th:text="#{portal.productos.precioColones}">Precio (₡)</label>
-                        <input type="number" min="1" max="1000000" step="1" class="form-control" name="precio" id="modalPrecioValor" required>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="submit" class="btn pz-btn-dark" th:text="#{portal.productos.guardar}">Guardar</button>
-                    </div>
-                </form>
-            </div>
+    <div class="pz-card pz-res-tabla-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th th:text="#{portal.productos.producto}">Producto</th>
+                        <th th:text="#{portal.productos.categoria}">Categoría</th>
+                        <th th:text="#{portal.productos.precio}">Precio</th>
+                        <th th:text="#{portal.productos.disponible}">Disponible</th>
+                        <th th:text="#{menuPortal.col.ultimaEdicion}">Última edición</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${productos}">
+                        <td>
+                            <img th:if="${p.imagenUrl != null}" class="pz-miniatura" th:src="${p.imagenUrl}" th:alt="${p.nombre}" loading="lazy">
+                            <span th:unless="${p.imagenUrl != null}" class="pz-miniatura pz-miniatura-vacia"><i class="bi bi-cup-hot"></i></span>
+                        </td>
+                        <td>
+                            <span class="fw-semibold" th:text="${p.nombre}">Producto</span>
+                            <span class="pz-res-detalle d-block" th:if="${p.descripcion != null}" th:text="${p.descripcion}">Descripción</span>
+                            <span class="pz-res-detalle d-block" th:if="${p.paraLlevar}" th:text="#{menuPortal.paraLlevar}">Para llevar</span>
+                        </td>
+                        <td th:text="${p.categoria.nombre}">Categoría</td>
+                        <td class="text-nowrap">₡<span th:text="${#numbers.formatInteger(p.precio, 1, 'POINT')}">0</span></td>
+                        <td><span class="pz-res-estado" th:classappend="${p.disponible} ? 'pz-res-confirmada' : 'pz-res-cancelada'"
+                                  th:text="${p.disponible} ? #{menuPortal.estado.activo} : #{menuPortal.estado.pausado}">Activo</span></td>
+                        <td>
+                            <th:block th:if="${p.actualizadoEn != null}">
+                                <span th:text="${p.actualizadoPor?.nombre}">Nombre</span>
+                                <span class="pz-res-detalle d-block" th:text="${#temporals.format(p.actualizadoEn, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span>
+                            </th:block>
+                            <span th:unless="${p.actualizadoEn != null}" class="pz-res-detalle">—</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                <button type="button" class="btn btn-sm btn-outline-dark"
+                                        data-bs-toggle="modal" data-bs-target="#modalPrecio"
+                                        th:attr="data-id=${p.id},data-precio=${p.precio},data-nombre=${p.nombre}"
+                                        th:text="#{portal.productos.editar}">Editar precio</button>
+                                <form th:action="@{/portal/productos/{id}/disponible(id=${p.id})}" method="post">
+                                    <input type="hidden" name="valor" th:value="${!p.disponible}">
+                                    <button type="submit" class="btn btn-sm" th:classappend="${p.disponible} ? 'btn-outline-danger' : 'pz-btn-dark'"
+                                            th:text="${p.disponible} ? #{menuPortal.pausar} : #{menuPortal.activar}">Pausar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(productos)}">
+                        <td colspan="7" class="text-center pz-text" th:text="#{menuPortal.sinProductos}">No hay productos con estos filtros.</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
+
+    <!-- ========== RECOMENDACIONES DE BARISTAS (solo administración y supervisión) ========== -->
+    <section class="pz-card p-4 mt-4" th:if="${editaRecomendaciones}">
+        <h2 class="pz-h3" th:text="#{recomendacion.titulo}">Recomendaciones de baristas</h2>
+        <p class="pz-text small" th:text="#{recomendacion.desc}">Cada barista recomienda un producto en la página del Café.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th th:text="#{recomendacion.barista}">Barista</th>
+                        <th th:text="#{recomendacion.producto}">Producto recomendado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${equipoCafe}">
+                        <td>
+                            <strong th:text="${r.barista.nombre}">Nombre</strong>
+                            <small class="d-block pz-persona-rol" th:text="${r.barista.puesto}">Puesto</small>
+                        </td>
+                        <td>
+                            <form th:id="|reco-${r.barista.id}|" th:action="@{/portal/recomendaciones/{id}(id=${r.barista.id})}" method="post">
+                                <select class="form-select form-select-sm" name="productoId" th:aria-label="#{recomendacion.producto}">
+                                    <option value="" th:text="#{recomendacion.ninguno}">Sin recomendación</option>
+                                    <option th:each="p : ${todosProductos}" th:value="${p.id}"
+                                            th:selected="${r.producto != null and r.producto.id == p.id}"
+                                            th:text="${p.disponible} ? ${p.nombre} : ${p.nombre} + ' (' + #{menuPortal.estado.pausado} + ')'">Producto</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <button type="submit" class="btn btn-sm btn-outline-dark" th:form="|reco-${r.barista.id}|"
+                                    th:text="#{portal.productos.guardar}">Guardar</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(equipoCafe)}">
+                        <td colspan="3" class="text-center pz-text" th:text="#{recomendacion.sinBaristas}">No hay baristas activos.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div th:replace="~{portal/servicios :: modalPrecio(@{/portal/productos/precio})}"></div>
 </main>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-
-<script>
-    document.getElementById('modalPrecio').addEventListener('show.bs.modal', function (e) {
-        var b = e.relatedTarget;
-        document.getElementById('modalPrecioId').value = b.getAttribute('data-id');
-        document.getElementById('modalPrecioValor').value = b.getAttribute('data-precio');
-        document.getElementById('modalPrecioTitulo').textContent = b.getAttribute('data-nombre');
-    });
-</script>
+<script th:replace="~{portal/servicios :: scriptPrecio}"></script>
 </body>
 </html>

@@ -22,4 +22,10 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     public List<Producto> findByCategoriaIdOrderByNombreAsc(Long categoriaId);
 
     public List<Producto> findByDisponibleTrueOrderByNombreAsc();
+
+    // productos que se pueden pedir para llevar
+    public List<Producto> findByDisponibleTrueAndParaLlevarTrueOrderByNombreAsc();
+
+    // para no repetir nombres al agregar desde el portal
+    public boolean existsByNombreIgnoreCase(String nombre);
 }

@@ -23,4 +23,11 @@ public interface ServicioRepository extends JpaRepository<Servicio, Long> {
     // carga los especialistas junto con el servicio (paso 2 de la reserva)
     @EntityGraph(attributePaths = "especialistas")
     Optional<Servicio> findWithEspecialistasById(Long id);
+
+    // todos los servicios (también los pausados) con categoría y especialistas cargados (portal)
+    @EntityGraph(attributePaths = {"categoria", "especialistas"})
+    @Query("select distinct s from Servicio s order by s.categoria.id asc, s.nombre asc")
+    List<Servicio> findTodosConEspecialistas();
+
+    boolean existsByNombreIgnoreCase(String nombre);
 }

@@ -16,6 +16,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         <p class="pz-text" th:text="#{cafepag.desc}">Descripción</p>
         <div class="d-flex flex-wrap gap-2 mb-4">
             <a class="btn pz-btn-dark" th:href="@{/cafe/menu}" th:text="#{cafepag.verMenu}">Ver menú</a>
+            <a class="btn pz-pill" th:href="@{/cafe/pedido}" th:text="#{cafepag.pedir}">Pedir para llevar</a>
             <a class="btn pz-pill" th:href="@{/cafe/reservar}" th:text="#{cafepag.reservar}">Reservar mesa</a>
         </div>
 
@@ -31,6 +32,72 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
             </div>
 
     </div>
+
+    <!-- ========== DEL CAFETAL A TU TAZA (HU-16) ========== -->
+    <section class="pz-card p-4 p-lg-5 mt-4" id="origen">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <img class="pz-origen-img" src="https://images.pexels.com/photos/30717831/pexels-photo-30717831.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900"
+                     th:alt="#{origen.foto}" loading="lazy" onerror="this.remove()">
+            </div>
+            <div class="col-lg-7">
+                <p class="pz-eyebrow mb-2" th:text="#{origen.eyebrow}">DEL CAFETAL A TU TAZA</p>
+                <h2 class="pz-h2" th:text="#{origen.titulo}">Tarrazú</h2>
+                <p class="pz-text" th:text="#{origen.p1}">Texto</p>
+                <p class="pz-text" th:text="#{origen.p2}">Texto</p>
+                <div class="row g-3 mt-1">
+                    <div class="col-sm-4">
+                        <div class="pz-origen-dato">
+                            <i class="bi bi-geo-alt pz-gold"></i>
+                            <strong th:text="#{origen.dato.altura}">1.200–1.900 m</strong>
+                            <small th:text="#{origen.dato.alturaDesc}">sobre el nivel del mar</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="pz-origen-dato">
+                            <i class="bi bi-calendar3 pz-gold"></i>
+                            <strong th:text="#{origen.dato.cosecha}">Nov – Mar</strong>
+                            <small th:text="#{origen.dato.cosechaDesc}">cosecha a mano</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="pz-origen-dato">
+                            <i class="bi bi-award pz-gold"></i>
+                            <strong th:text="#{origen.dato.grano}">SHB</strong>
+                            <small th:text="#{origen.dato.granoDesc}">grano estrictamente duro</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== NUESTROS BARISTAS Y SU RECOMENDACIÓN (HU-17) ========== -->
+    <section class="pz-card p-4 p-lg-5 mt-4" id="equipo" th:if="${!#lists.isEmpty(equipo)}">
+        <p class="pz-eyebrow mb-2" th:text="#{cafe.equipo}">NUESTROS BARISTAS</p>
+        <h2 class="pz-h2" th:text="#{equipo.titulo}">Te recomiendan</h2>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6" th:each="r : ${equipo}">
+                <div class="pz-cat h-100 d-flex gap-3 align-items-center">
+                    <div class="pz-avatar flex-shrink-0" th:text="${r.barista.iniciales}">SH</div>
+                    <div class="flex-grow-1">
+                        <strong class="d-block" th:text="${r.barista.nombre}">Nombre</strong>
+                        <small class="pz-persona-rol" th:text="${r.barista.puesto}">Barista</small>
+                        <div class="d-flex align-items-center gap-2 mt-2" th:if="${r.visible}">
+                            <img th:if="${r.producto.imagenUrl != null}" th:src="${r.producto.imagenUrl}" th:alt="${r.producto.nombre}"
+                                 class="pz-miniatura" loading="lazy">
+                            <div>
+                                <small class="pz-cat-desc d-block" th:text="#{equipo.recomienda}">Recomienda</small>
+                                <span class="fw-semibold" th:text="${r.producto.nombre}">Producto</span>
+                                <small class="pz-cat-precio d-block">₡<span th:text="${#numbers.formatInteger(r.producto.precio, 1, 'POINT')}">0</span></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a class="btn pz-btn-dark mt-4" th:href="@{/cafe/pedido}" th:text="#{cafepag.pedir}">Pedir para llevar</a>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
