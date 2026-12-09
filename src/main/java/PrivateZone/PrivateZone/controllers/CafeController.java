@@ -5,10 +5,13 @@
 
 package PrivateZone.PrivateZone.controllers;
 
+import PrivateZone.PrivateZone.domain.Pedido;
 import PrivateZone.PrivateZone.domain.ReservaMesa;
+import PrivateZone.PrivateZone.dto.PedidoForm;
 import PrivateZone.PrivateZone.service.CafeException;
 import PrivateZone.PrivateZone.service.CategoriaService;
 import PrivateZone.PrivateZone.service.HorarioCafe;
+import PrivateZone.PrivateZone.service.PedidoService;
 import PrivateZone.PrivateZone.service.ProductoService;
 import PrivateZone.PrivateZone.service.ReservaMesaService;
 import java.time.LocalDate;
@@ -34,19 +37,27 @@ public class CafeController {
     private final CategoriaService categoriaService;
     private final ProductoService productoService;
     private final ReservaMesaService reservaMesaService;
+    private final PedidoService pedidoService;
 
     public CafeController(CategoriaService categoriaService,
             ProductoService productoService,
-            ReservaMesaService reservaMesaService) {
+            ReservaMesaService reservaMesaService,
+            PedidoService pedidoService) {
         this.categoriaService = categoriaService;
         this.productoService = productoService;
         this.reservaMesaService = reservaMesaService;
+        this.pedidoService = pedidoService;
     }
 
     // el formulario público solo puede llenar estos campos (nunca id ni estado)
     @InitBinder("reserva")
     public void camposReserva(WebDataBinder binder) {
         binder.setAllowedFields("nombre", "telefono", "fecha", "hora", "personas");
+    }
+
+    @InitBinder("pedidoForm")
+    public void camposPedido(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "telefono", "horaRetiro", "metodoPago", "cantidades*");
     }
 
     @GetMapping
@@ -87,6 +98,42 @@ public class CafeController {
         }
         redirect.addFlashAttribute("reservaOk", true);
         return "redirect:/cafe/reservar";
+    }
+
+    // ---------- Pedido para llevar (HU-19) ----------
+
+    @GetMapping("/pedido")
+    public String pedido(Model model) {
+        PedidoForm form = new PedidoForm();
+        form.setMetodoPago(Pedido.PAGO_CAJA);
+        form.setHoraRetiro(pedidoService.getHoraMinimaRetiro());
+        model.addAttribute("pedidoForm", form);
+        prepararPedido(model);
+        return "cafe/pedido";
+    }
+
+    @PostMapping("/pedido")
+    public String guardarPedido(@ModelAttribute("pedidoForm") PedidoForm form, BindingResult binding,
+            Model model, RedirectAttributes redirect) {
+        // una cantidad u hora que no se pudo convertir queda vacía y la reporta el servicio
+        try {
+            Pedido pedido = pedidoService.crear(form);
+            redirect.addFlashAttribute("pedidoListo", pedido);
+            return "redirect:/cafe/pedido";
+        } catch (CafeException e) {
+            model.addAttribute("errores", e.getClaves());
+            prepararPedido(model);
+            return "cafe/pedido";
+        }
+    }
+
+    private void prepararPedido(Model model) {
+        model.addAttribute("categorias", categoriaService.getCategoriasPorArea("CAFE"));
+        model.addAttribute("productos", pedidoService.getProductosParaLlevar());
+        model.addAttribute("horaMinima", pedidoService.getHoraMinimaRetiro());
+        model.addAttribute("horaCierre", HorarioCafe.CIERRE);
+        model.addAttribute("recibePedidos", pedidoService.recibePedidosHoy());
+        model.addAttribute("maxPorProducto", PedidoService.MAX_POR_PRODUCTO);
     }
 
     private void prepararReserva(Model model) {

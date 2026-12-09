@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.cafe.pedido})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<div th:replace="~{fragments/area-bar :: cafe('pedido')}"></div>
+
+<main class="container-xxl px-4 py-5">
+
+    <!-- ========== PEDIDO CONFIRMADO ========== -->
+    <div class="pz-card p-4 p-lg-5 mb-4" th:if="${pedidoListo != null}">
+        <p class="pz-eyebrow mb-2" th:text="#{pedido.listo.eyebrow}">PEDIDO RECIBIDO</p>
+        <h1 class="pz-h2" th:text="#{pedido.listo.titulo(${pedidoListo.nombre})}">¡Gracias!</h1>
+        <p class="pz-text" th:text="#{pedido.listo.retiro(${#temporals.format(pedidoListo.horaRetiro, 'HH:mm')})}">Retirá tu pedido a las 10:00.</p>
+        <ul class="list-unstyled mb-3">
+            <li th:each="d : ${pedidoListo.detalles}">
+                <span th:text="|${d.cantidad} × ${d.producto.nombre}|">1 × Producto</span>
+                <span class="pz-cat-precio">₡<span th:text="${#numbers.formatInteger(d.subtotal, 1, 'POINT')}">0</span></span>
+            </li>
+        </ul>
+        <p class="fw-semibold mb-2"><span th:text="#{pedido.total}">Total</span>:
+            ₡<span th:text="${#numbers.formatInteger(pedidoListo.total, 1, 'POINT')}">0</span></p>
+        <div class="alert alert-warning mb-0" th:if="${pedidoListo.metodoPago == 'SINPE'}"
+             th:text="#{pedido.listo.sinpe(${#numbers.formatInteger(pedidoListo.total, 1, 'POINT')}, #{pedido.sinpe.numero})}">Pagá por SINPE Móvil.</div>
+        <div class="alert alert-light border mb-0" th:if="${pedidoListo.metodoPago == 'CAJA'}"
+             th:text="#{pedido.listo.caja}">Pagás en caja al retirar.</div>
+    </div>
+
+    <div class="alert alert-danger" th:if="${errores != null and !#lists.isEmpty(errores)}">
+        <div th:each="e : ${errores}" th:text="#{${e}}">Error</div>
+    </div>
+    <div class="alert alert-warning" th:unless="${recibePedidos}" th:text="#{pedido.cerrado}">Hoy ya no recibimos pedidos.</div>
+
+    <form th:action="@{/cafe/pedido}" th:object="${pedidoForm}" method="post" id="formPedido" class="row g-4">
+
+        <!-- ========== PRODUCTOS (CARRITO) ========== -->
+        <div class="col-lg-8">
+            <p class="pz-eyebrow mb-2" th:text="#{pedido.eyebrow}">PARA LLEVAR</p>
+            <h1 class="pz-h2" th:text="#{pedido.titulo}">Pedí y retirá en el Café</h1>
+            <p class="pz-text" th:text="#{pedido.desc}">Elegí tus productos y la hora de retiro.</p>
+
+            <th:block th:each="c : ${categorias}">
+                <h2 class="pz-h3 mt-4" th:if="${#lists.contains(productos.![categoria.id], c.id)}" th:text="${c.nombre}">Categoría</h2>
+                <div class="row g-3">
+                    <div class="col-md-6" th:each="p : ${productos}" th:if="${p.categoria.id == c.id}">
+                        <div class="pz-cat h-100 d-flex gap-3 align-items-start pz-pedido-item"
+                             th:attr="data-precio=${p.precio},data-nombre=${p.nombre}">
+                            <img th:if="${p.imagenUrl != null}" th:src="${p.imagenUrl}" th:alt="${p.nombre}"
+                                 class="pz-miniatura flex-shrink-0" loading="lazy">
+                            <span th:unless="${p.imagenUrl != null}" class="pz-miniatura pz-miniatura-vacia flex-shrink-0"><i class="bi bi-cup-hot"></i></span>
+                            <div class="flex-grow-1">
+                                <h3 class="pz-h3 mb-1 fs-5" th:text="${p.nombre}">Producto</h3>
+                                <p class="pz-cat-desc mb-2" th:text="${p.descripcion}">Descripción</p>
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="fw-semibold">₡<span th:text="${#numbers.formatInteger(p.precio, 1, 'POINT')}">0</span></span>
+                                    <div class="input-group input-group-sm pz-cantidad">
+                                        <button type="button" class="btn btn-outline-secondary pz-menos" th:aria-label="#{pedido.quitar}">−</button>
+                                        <input type="number" class="form-control text-center" min="0" th:max="${maxPorProducto}"
+                                               th:name="|cantidades[${p.id}]|"
+                                               th:value="${pedidoForm.cantidades.get(p.id) != null ? pedidoForm.cantidades.get(p.id) : 0}"
+                                               th:aria-label="#{pedido.cantidadDe(${p.nombre})}">
+                                        <button type="button" class="btn btn-outline-secondary pz-mas" th:aria-label="#{pedido.agregar}">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+            <p class="pz-text" th:if="${#lists.isEmpty(productos)}" th:text="#{pedido.sinProductos}">No hay productos para llevar.</p>
+        </div>
+
+        <!-- ========== RESUMEN Y DATOS ========== -->
+        <div class="col-lg-4">
+            <div class="pz-card p-4 position-sticky" style="top: 6rem;">
+                <h2 class="pz-h3" th:text="#{pedido.tuPedido}">Tu pedido</h2>
+                <ul class="list-unstyled small mb-2" id="resumenLineas"></ul>
+                <p class="pz-text small mb-2" id="resumenVacio" th:text="#{pedido.vacio}">Todavía no elegiste productos.</p>
+                <p class="fw-semibold"><span th:text="#{pedido.total}">Total</span>: ₡<span id="resumenTotal">0</span></p>
+                <hr class="pz-hr">
+
+                <div class="mb-3">
+                    <label class="form-label" for="nombre" th:text="#{cafepag.reserva.nombre}">Nombre completo</label>
+                    <input class="form-control" type="text" th:field="*{nombre}" maxlength="80" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="telefono" th:text="#{cafepag.reserva.telefono}">Teléfono / WhatsApp</label>
+                    <input class="form-control" type="tel" th:field="*{telefono}" maxlength="20" placeholder="8888-8888" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="horaRetiro" th:text="#{pedido.horaRetiro}">Hora de retiro (hoy)</label>
+                    <input class="form-control" type="time" th:field="*{horaRetiro}" step="300"
+                           th:min="${#temporals.format(horaMinima, 'HH:mm')}"
+                           th:max="${#temporals.format(horaCierre.minusMinutes(5), 'HH:mm')}" required>
+                    <div class="form-text" th:text="#{pedido.horaAyuda(${#temporals.format(horaMinima, 'HH:mm')})}">Mínimo 15 minutos.</div>
+                </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6" th:text="#{pedido.pago}">Método de pago</legend>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" th:field="*{metodoPago}" value="CAJA" id="pagoCaja">
+                        <label class="form-check-label" for="pagoCaja" th:text="#{pedido.pago.caja}">En caja al retirar</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" th:field="*{metodoPago}" value="SINPE" id="pagoSinpe">
+                        <label class="form-check-label" for="pagoSinpe" th:text="#{pedido.pago.sinpe}">SINPE Móvil</label>
+                    </div>
+                    <div class="form-text" th:text="#{pedido.pago.sinpeAyuda(#{pedido.sinpe.numero})}">SINPE Móvil al 8891-9522.</div>
+                </fieldset>
+                <button type="submit" class="btn pz-btn-dark w-100" th:disabled="${!recibePedidos}"
+                        th:text="#{pedido.confirmar}">Confirmar pedido</button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/pedido.js}"></script>
+</body>
+</html>
